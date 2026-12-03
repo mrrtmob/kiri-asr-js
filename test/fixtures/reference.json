@@ -1,0 +1,4565 @@
+{
+ "model": "kiri-asr-v4-epoch43-avg3",
+ "versions": {
+  "python": "3.12.15",
+  "numpy": "2.5.5",
+  "onnxruntime": "1.32.0"
+ },
+ "settings": {
+  "greedy_fp32": {
+   "precision": "fp32",
+   "decoding_method": "greedy_search",
+   "blank_penalty": 0.0
+  },
+  "greedy_bp1_fp32": {
+   "precision": "fp32",
+   "decoding_method": "greedy_search",
+   "blank_penalty": 1.0
+  },
+  "beam_fp32": {
+   "precision": "fp32",
+   "decoding_method": "modified_beam_search",
+   "blank_penalty": 0.0
+  },
+  "beam_bp1_fp32": {
+   "precision": "fp32",
+   "decoding_method": "modified_beam_search",
+   "blank_penalty": 1.0
+  },
+  "beam_bp1.5_fp32": {
+   "precision": "fp32",
+   "decoding_method": "modified_beam_search",
+   "blank_penalty": 1.5
+  },
+  "greedy_int8": {
+   "precision": "int8",
+   "decoding_method": "greedy_search",
+   "blank_penalty": 0.0
+  },
+  "beam_bp1_int8": {
+   "precision": "int8",
+   "decoding_method": "modified_beam_search",
+   "blank_penalty": 1.0
+  }
+ },
+ "features": [
+  {
+   "file": "km_0281.wav",
+   "bin": "km_0281.fbank.f32",
+   "frames": 468
+  },
+  {
+   "file": "en_0270.wav",
+   "bin": "en_0270.fbank.f32",
+   "frames": 402
+  }
+ ],
+ "features_short": {
+  "file": "km_0281.wav",
+  "from": 8000,
+  "to": 8250,
+  "bin": "short.fbank.f32",
+  "frames": 2
+ },
+ "stream_features": [
+  {
+   "file": "km_0299.wav",
+   "bin": "km_0299.stream.f32",
+   "frames": 720
+  },
+  {
+   "file": "en_0315.wav",
+   "bin": "en_0315.stream.f32",
+   "frames": 462
+  },
+  {
+   "file": "en_0270.wav",
+   "bin": "en_0270.stream.f32",
+   "frames": 468
+  }
+ ],
+ "resample": [
+  {
+   "file": "km_0281.wav",
+   "rate_in": 44100,
+   "rate_out": 16000,
+   "n_in": 74880,
+   "n_out": 27167,
+   "bin": "resample_44100_16000.f32",
+   "half": 17
+  },
+  {
+   "file": "km_0281.wav",
+   "rate_in": 8000,
+   "rate_out": 16000,
+   "n_in": 16000,
+   "n_out": 32000,
+   "bin": "resample_8000_16000.f32",
+   "half": 7
+  },
+  {
+   "file": "km_0281.wav",
+   "rate_in": 48000,
+   "rate_out": 16000,
+   "n_in": 48000,
+   "n_out": 16000,
+   "bin": "resample_48000_16000.f32",
+   "half": 19
+  },
+  {
+   "file": "km_0281.wav",
+   "rate_in": 22050,
+   "rate_out": 16000,
+   "n_in": 22050,
+   "n_out": 16000,
+   "bin": "resample_22050_16000.f32",
+   "half": 9
+  },
+  {
+   "file": "km_0281.wav",
+   "rate_in": 16000,
+   "rate_out": 44100,
+   "n_in": 16000,
+   "n_out": 44100,
+   "bin": "resample_16000_44100.f32",
+   "half": 7
+  }
+ ],
+ "other_rates": [
+  {
+   "file": "km_0211_44100.wav",
+   "rate": 44100,
+   "samples": 222264,
+   "out": {
+    "greedy_fp32": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ",
+    "beam_bp1_fp32": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ"
+   }
+  },
+  {
+   "file": "km_0211_8000.wav",
+   "rate": 8000,
+   "samples": 40320,
+   "out": {
+    "greedy_fp32": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនត្រូវសំខាន់ទេ",
+    "beam_bp1_fp32": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ា ផ្ទះមិនត្រូវសំខាន់ទេ"
+   }
+  }
+ ],
+ "partials": {
+  "file": "km_0056.wav",
+  "chunk_samples": 1600,
+  "setting": "greedy_fp32",
+  "texts": [
+   "",
+   "នៅក្នុង",
+   "នៅក្នុងអាកាស",
+   "នៅក្នុងអាកាសធាតុក្តៅ",
+   "នៅក្នុងអាកាសធាតុក្តៅនៃ",
+   "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យម",
+   "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ា",
+   "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះ",
+   "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូ",
+   "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់",
+   "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ"
+  ]
+ },
+ "int16_input": {
+  "file": "km_0056.wav",
+  "setting": "greedy_fp32",
+  "text": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ"
+ },
+ "stereo_input": {
+  "file": "km_0056.wav",
+  "setting": "greedy_fp32",
+  "right_gain": 0.5,
+  "text": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ"
+ },
+ "endpointing": [
+  {
+   "files": [
+    "km_0293.wav",
+    "km_0298.wav"
+   ],
+   "gap_seconds": 2.0,
+   "setting": "greedy_fp32",
+   "endpoint_silence": 1.2,
+   "chunk_seconds": 0.1,
+   "text": "វាបាននាំមកនូវរថភ្លើង ឡាន និងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត វាបាននាំមកនូវរថភ្លើងឡាន និងមធ្យោបាយរួចដំណើរជាច្រើនទៀត",
+   "duration": 12.98,
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 6.299999999999994,
+     "text": "វាបាននាំមកនូវរថភ្លើង ឡាន និងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត"
+    },
+    {
+     "start": 7.499999999999989,
+     "end": 12.97999999999997,
+     "text": "វាបាននាំមកនូវរថភ្លើងឡាន និងមធ្យោបាយរួចដំណើរជាច្រើនទៀត"
+    }
+   ]
+  },
+  {
+   "files": [
+    "km_0293.wav",
+    "km_0298.wav"
+   ],
+   "gap_seconds": 2.0,
+   "setting": "beam_bp1_fp32",
+   "endpoint_silence": 0.8,
+   "chunk_seconds": 0.1,
+   "text": "វាបាននាំមកនូវរថភ្លើង ឡាន និងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត វាបាននាំមកនូវរថភ្លើង ឡាន និងមធ្យោបាយរួចដំណើរជាច្រើនទៀត",
+   "duration": 12.98,
+   "segments": [
+    {
+     "start": 1.0999999999999999,
+     "end": 5.899999999999995,
+     "text": "វាបាននាំមកនូវរថភ្លើង ឡាន និងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត"
+    },
+    {
+     "start": 8.199999999999987,
+     "end": 12.97999999999997,
+     "text": "វាបាននាំមកនូវរថភ្លើង ឡាន និងមធ្យោបាយរួចដំណើរជាច្រើនទៀត"
+    }
+   ]
+  }
+ ],
+ "hotwords": {
+  "tokenizer": [
+   {
+    "text": "គីរី",
+    "bpe_start": [
+     3,
+     39,
+     27,
+     7,
+     27
+    ],
+    "bpe_inside": [
+     39,
+     27,
+     7,
+     27
+    ],
+    "tokens_start": [
+     3,
+     39,
+     27,
+     7,
+     27
+    ],
+    "tokens_inside": [
+     39,
+     27,
+     7,
+     27
+    ]
+   },
+   {
+    "text": "KiriTTS",
+    "bpe_start": null,
+    "bpe_inside": null,
+    "tokens_start": null,
+    "tokens_inside": null
+   },
+   {
+    "text": "សៀមរាប",
+    "bpe_start": [
+     3,
+     4,
+     125,
+     13,
+     139,
+     6
+    ],
+    "bpe_inside": [
+     4,
+     125,
+     13,
+     139,
+     6
+    ],
+    "tokens_start": [
+     3,
+     4,
+     125,
+     13,
+     139,
+     6
+    ],
+    "tokens_inside": [
+     4,
+     125,
+     13,
+     139,
+     6
+    ]
+   },
+   {
+    "text": "ភ្នំពេញ",
+    "bpe_start": [
+     3,
+     349,
+     261
+    ],
+    "bpe_inside": [
+     349,
+     261
+    ],
+    "tokens_start": [
+     3,
+     349,
+     261
+    ],
+    "tokens_inside": [
+     349,
+     261
+    ]
+   },
+   {
+    "text": "kiri tts",
+    "bpe_start": [
+     3,
+     145,
+     33,
+     71,
+     33,
+     3,
+     36,
+     36,
+     26
+    ],
+    "bpe_inside": [
+     145,
+     33,
+     71,
+     33,
+     3,
+     36,
+     36,
+     26
+    ],
+    "tokens_start": [
+     3,
+     145,
+     33,
+     71,
+     33,
+     3,
+     36,
+     36,
+     26
+    ],
+    "tokens_inside": [
+     145,
+     33,
+     71,
+     33,
+     3,
+     36,
+     36,
+     26
+    ]
+   },
+   {
+    "text": "  ព្រះរាជាណាចក្រ កម្ពុជា ",
+    "bpe_start": [
+     3,
+     223,
+     139,
+     19,
+     172,
+     11,
+     95,
+     3,
+     287
+    ],
+    "bpe_inside": [
+     223,
+     139,
+     19,
+     172,
+     11,
+     95,
+     3,
+     287
+    ],
+    "tokens_start": [
+     3,
+     223,
+     139,
+     19,
+     172,
+     11,
+     95,
+     3,
+     287
+    ],
+    "tokens_inside": [
+     223,
+     139,
+     19,
+     172,
+     11,
+     95,
+     3,
+     287
+    ]
+   },
+   {
+    "text": "hello world",
+    "bpe_start": [
+     3,
+     66,
+     20,
+     259,
+     37,
+     123,
+     155,
+     77,
+     47
+    ],
+    "bpe_inside": [
+     66,
+     20,
+     259,
+     37,
+     123,
+     155,
+     77,
+     47
+    ],
+    "tokens_start": [
+     3,
+     66,
+     20,
+     259,
+     37,
+     123,
+     155,
+     77,
+     47
+    ],
+    "tokens_inside": [
+     66,
+     20,
+     259,
+     37,
+     123,
+     155,
+     77,
+     47
+    ]
+   },
+   {
+    "text": "ＡＢＣ",
+    "bpe_start": null,
+    "bpe_inside": null,
+    "tokens_start": null,
+    "tokens_inside": null
+   },
+   {
+    "text": "日本",
+    "bpe_start": null,
+    "bpe_inside": null,
+    "tokens_start": null,
+    "tokens_inside": null
+   },
+   {
+    "text": "",
+    "bpe_start": null,
+    "bpe_inside": null,
+    "tokens_start": null,
+    "tokens_inside": null
+   },
+   {
+    "text": "   ",
+    "bpe_start": null,
+    "bpe_inside": null,
+    "tokens_start": null,
+    "tokens_inside": null
+   },
+   {
+    "text": "a",
+    "bpe_start": [
+     161
+    ],
+    "bpe_inside": [
+     43
+    ],
+    "tokens_start": [
+     161
+    ],
+    "tokens_inside": [
+     43
+    ]
+   },
+   {
+    "text": "nyiragongo",
+    "bpe_start": [
+     3,
+     127,
+     84,
+     33,
+     71,
+     43,
+     87,
+     165,
+     87,
+     37
+    ],
+    "bpe_inside": [
+     127,
+     84,
+     33,
+     71,
+     43,
+     87,
+     165,
+     87,
+     37
+    ],
+    "tokens_start": [
+     3,
+     127,
+     84,
+     33,
+     71,
+     43,
+     87,
+     165,
+     87,
+     37
+    ],
+    "tokens_inside": [
+     127,
+     84,
+     33,
+     71,
+     43,
+     87,
+     165,
+     87,
+     37
+    ]
+   },
+   {
+    "text": "ក",
+    "bpe_start": [
+     3,
+     8
+    ],
+    "bpe_inside": [
+     8
+    ],
+    "tokens_start": [
+     3,
+     8
+    ],
+    "tokens_inside": [
+     8
+    ]
+   },
+   {
+    "text": "១២៣",
+    "bpe_start": [
+     3,
+     209,
+     263,
+     341
+    ],
+    "bpe_inside": [
+     209,
+     263,
+     341
+    ],
+    "tokens_start": [
+     3,
+     209,
+     263,
+     341
+    ],
+    "tokens_inside": [
+     209,
+     263,
+     341
+    ]
+   },
+   {
+    "text": "café",
+    "bpe_start": [
+     374,
+     76,
+     483
+    ],
+    "bpe_inside": [
+     55,
+     43,
+     76,
+     483
+    ],
+    "tokens_start": [
+     374,
+     76,
+     483
+    ],
+    "tokens_inside": [
+     55,
+     43,
+     76,
+     483
+    ]
+   }
+  ],
+  "max_len": {
+   "bpe": 14,
+   "tokens": 14
+  },
+  "parse": {
+   "lines": [
+    "គីរី",
+    "KiriTTS :2.5",
+    "# a comment",
+    "",
+    "សៀមរាប  # trailing comment",
+    "phrase with :colon inside",
+    "bad score :abc",
+    "  spaced   :6  ",
+    "neg :-1.5",
+    "exp :1e1",
+    " :3",
+    "x :"
+   ],
+   "default_score": 3.0,
+   "out": [
+    [
+     "គីរី",
+     3.0
+    ],
+    [
+     "KiriTTS",
+     2.5
+    ],
+    [
+     "សៀមរាប",
+     3.0
+    ],
+    [
+     "phrase with :colon inside",
+     3.0
+    ],
+    [
+     "bad score :abc",
+     3.0
+    ],
+    [
+     "spaced",
+     6.0
+    ],
+    [
+     "neg",
+     -1.5
+    ],
+    [
+     "exp",
+     10.0
+    ],
+    [
+     ":3",
+     3.0
+    ],
+    [
+     "x :",
+     3.0
+    ]
+   ]
+  },
+  "graph_walk": {
+   "phrases": [
+    [
+     "សៀមរាប",
+     6.0
+    ],
+    [
+     "សៀម",
+     2.0
+    ],
+    [
+     "រាបទាប",
+     4.0
+    ],
+    [
+     "ភ្នំពេញ",
+     3.0
+    ],
+    [
+     "ភ្នំ",
+     5.0
+    ],
+    [
+     "kiri",
+     3.0
+    ]
+   ],
+   "sentence": "ខ្ញុំទៅ សៀមរាប និង ភ្នំពេញ សៀមរាបទាប ភ្នំ kiri ki សៀ សៀមរា ភ្នំពេ",
+   "ids": [
+    3,
+    181,
+    48,
+    3,
+    4,
+    125,
+    13,
+    139,
+    6,
+    24,
+    3,
+    349,
+    261,
+    3,
+    4,
+    125,
+    13,
+    139,
+    6,
+    175,
+    6,
+    3,
+    349,
+    3,
+    145,
+    33,
+    71,
+    33,
+    3,
+    145,
+    33,
+    3,
+    4,
+    125,
+    3,
+    4,
+    125,
+    13,
+    139,
+    3,
+    349,
+    18,
+    35
+   ],
+   "bonuses": [
+    1.25,
+    -1.25,
+    0.0,
+    1.25,
+    0.5,
+    0.5,
+    2.5,
+    0.5,
+    6.5,
+    -3.0,
+    1.25,
+    6.25,
+    3.5,
+    -0.25,
+    0.5,
+    0.5,
+    2.5,
+    0.5,
+    6.5,
+    -1.5,
+    4.5,
+    -0.75,
+    6.25,
+    -1.25,
+    0.3,
+    0.3,
+    0.3,
+    3.3,
+    -1.1999999999999997,
+    0.3,
+    0.3,
+    -0.6000000000000001,
+    0.5,
+    0.5,
+    -0.25,
+    0.5,
+    0.5,
+    2.5,
+    0.5,
+    -1.25,
+    6.25,
+    -2.5,
+    0.0
+   ],
+   "totals": [
+    1.25,
+    0.0,
+    0.0,
+    1.25,
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    0.0,
+    1.25,
+    2.5,
+    1.5,
+    1.25,
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    1.5,
+    2.0,
+    1.25,
+    2.5,
+    1.25,
+    1.55,
+    1.85,
+    2.15,
+    2.4499999999999997,
+    1.25,
+    1.55,
+    1.85,
+    1.25,
+    1.0,
+    1.5,
+    1.25,
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    1.25,
+    2.5,
+    0.0,
+    0.0
+   ],
+   "num_phrases": 12,
+   "skipped": []
+  },
+  "decodes": [
+   {
+    "file": "km_0281.wav",
+    "hotwords": [
+     "ផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ",
+     "រាយការណ៍ថា",
+     "ទូរទស្សន៍",
+     "日本語"
+    ],
+    "hotwords_score": 3.0,
+    "text": "ទូរទស្សន៍រាយការណ៍ថា ផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ",
+    "skipped": [
+     "日本語"
+    ],
+    "plain": "ទូរទស្សន៍រាយការណ៍ថា ផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ"
+   },
+   {
+    "file": "km_0281.wav",
+    "hotwords": [
+     "ផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ",
+     "រាយការណ៍ថា",
+     "ទូរទស្សន៍",
+     "日本語"
+    ],
+    "hotwords_score": 6.0,
+    "text": "ទូរទស្សន៍រាយការណ៍ថាផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ",
+    "skipped": [
+     "日本語"
+    ],
+    "plain": "ទូរទស្សន៍រាយការណ៍ថា ផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ"
+   },
+   {
+    "file": "km_0211.wav",
+    "hotwords": [
+     "នៅក្នុងអាកាសធាតុក្តៅនៃមជ្ឈិមបូព៌ា",
+     "ផ្ទះមិនសូវសំខាន់ទេ",
+     "日本語"
+    ],
+    "hotwords_score": 3.0,
+    "text": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ",
+    "skipped": [
+     "日本語"
+    ],
+    "plain": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ"
+   },
+   {
+    "file": "km_0211.wav",
+    "hotwords": [
+     "នៅក្នុងអាកាសធាតុក្តៅនៃមជ្ឈិមបូព៌ា",
+     "ផ្ទះមិនសូវសំខាន់ទេ",
+     "日本語"
+    ],
+    "hotwords_score": 6.0,
+    "text": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ",
+    "skipped": [
+     "日本語"
+    ],
+    "plain": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ"
+   },
+   {
+    "file": "km_0056.wav",
+    "hotwords": [
+     "នៅក្នុងអាកាសធាតុក្តៅនៃមជ្ឈិមបូព៌ា",
+     "ផ្ទះមិនសូវសំខាន់ទេ",
+     "日本語"
+    ],
+    "hotwords_score": 3.0,
+    "text": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ា ផ្ទះមិនសូវសំខាន់ទេ",
+    "skipped": [
+     "日本語"
+    ],
+    "plain": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ា ផ្ទះមិនសូវសំខាន់ទេ"
+   },
+   {
+    "file": "km_0056.wav",
+    "hotwords": [
+     "នៅក្នុងអាកាសធាតុក្តៅនៃមជ្ឈិមបូព៌ា",
+     "ផ្ទះមិនសូវសំខាន់ទេ",
+     "日本語"
+    ],
+    "hotwords_score": 6.0,
+    "text": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ា ផ្ទះមិនសូវសំខាន់ទេ",
+    "skipped": [
+     "日本語"
+    ],
+    "plain": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ា ផ្ទះមិនសូវសំខាន់ទេ"
+   },
+   {
+    "file": "km_0293.wav",
+    "hotwords": [
+     "ឡាននិងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+     "វាបាននាំមកនូវរថភ្លើង",
+     "日本語"
+    ],
+    "hotwords_score": 3.0,
+    "text": "វាបាននាំមកនូវរថភ្លើង ឡាននិងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+    "skipped": [
+     "日本語"
+    ],
+    "plain": "វាបាននាំមកនូវរថភ្លើង ឡាន និងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត"
+   },
+   {
+    "file": "km_0293.wav",
+    "hotwords": [
+     "ឡាននិងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+     "វាបាននាំមកនូវរថភ្លើង",
+     "日本語"
+    ],
+    "hotwords_score": 6.0,
+    "text": "វាបាននាំមកនូវរថភ្លើង ឡាននិងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+    "skipped": [
+     "日本語"
+    ],
+    "plain": "វាបាននាំមកនូវរថភ្លើង ឡាន និងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត"
+   },
+   {
+    "file": "km_0298.wav",
+    "hotwords": [
+     "ឡាននិងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+     "វាបាននាំមកនូវរថភ្លើង",
+     "日本語"
+    ],
+    "hotwords_score": 3.0,
+    "text": "វាបាននាំមកនូវរថភ្លើង ឡាននំមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+    "skipped": [
+     "日本語"
+    ],
+    "plain": "វាបាននាំមកនូវរថភ្លើង ឡាននំមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត"
+   },
+   {
+    "file": "km_0298.wav",
+    "hotwords": [
+     "ឡាននិងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+     "វាបាននាំមកនូវរថភ្លើង",
+     "日本語"
+    ],
+    "hotwords_score": 6.0,
+    "text": "វាបាននាំមកនូវរថភ្លើង ឡាននំធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+    "skipped": [
+     "日本語"
+    ],
+    "plain": "វាបាននាំមកនូវរថភ្លើង ឡាននំមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត"
+   },
+   {
+    "file": "km_0610.wav",
+    "hotwords": [
+     "មនុស្សប្រុសត្រូវបានតម្រូវឱ្យស្លៀកខោគ្របជិតលើជង្គង់",
+     "ស្របគ្នានោះ",
+     "日本語"
+    ],
+    "hotwords_score": 3.0,
+    "text": "ស្របគ្នានោះ មនុស្សប្រុសត្រូវបានតម្រូវឱ្យស្លៀកខោគ្របជិតលើជង្គង់",
+    "skipped": [
+     "日本語"
+    ],
+    "plain": "ស្របគ្នានោះ មនុស្សប្រុសត្រូវបានតម្រូវឱ្យស្លៀកខោជិតលើជង្គង់"
+   },
+   {
+    "file": "km_0610.wav",
+    "hotwords": [
+     "មនុស្សប្រុសត្រូវបានតម្រូវឱ្យស្លៀកខោគ្របជិតលើជង្គង់",
+     "ស្របគ្នានោះ",
+     "日本語"
+    ],
+    "hotwords_score": 6.0,
+    "text": "ស្របគ្នានោះ មនុស្សប្រុសត្រូវបានតម្រូវឱ្យស្លៀកខោគ្របជិតលើជង្គង់",
+    "skipped": [
+     "日本語"
+    ],
+    "plain": "ស្របគ្នានោះ មនុស្សប្រុសត្រូវបានតម្រូវឱ្យស្លៀកខោជិតលើជង្គង់"
+   },
+   {
+    "file": "en_0563.wav",
+    "hotwords": [
+     "friend",
+     "pencil",
+     "people",
+     "日本語"
+    ],
+    "hotwords_score": 3.0,
+    "text": "thus the pencil was good friend to many people when it came out",
+    "skipped": [
+     "日本語"
+    ],
+    "plain": "thus the pencil was good friend to many people when it came out"
+   },
+   {
+    "file": "en_0563.wav",
+    "hotwords": [
+     "friend",
+     "pencil",
+     "people",
+     "日本語"
+    ],
+    "hotwords_score": 6.0,
+    "text": "thus the pencil was good friend to many people when it came out",
+    "skipped": [
+     "日本語"
+    ],
+    "plain": "thus the pencil was good friend to many people when it came out"
+   },
+   {
+    "file": "en_0270.wav",
+    "hotwords": [
+     "springboks",
+     "losing",
+     "streak",
+     "日本語"
+    ],
+    "hotwords_score": 3.0,
+    "text": "for this spring box it ended a five match posing streak",
+    "skipped": [
+     "日本語"
+    ],
+    "plain": "for this spring box it ended a five match posing streek"
+   },
+   {
+    "file": "en_0270.wav",
+    "hotwords": [
+     "springboks",
+     "losing",
+     "streak",
+     "日本語"
+    ],
+    "hotwords_score": 6.0,
+    "text": "for this spring box it ended a five match posing streak",
+    "skipped": [
+     "日本語"
+    ],
+    "plain": "for this spring box it ended a five match posing streek"
+   }
+  ],
+  "per_stream": {
+   "file": "km_0281.wav",
+   "hotwords": [
+    "ផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ",
+    "រាយការណ៍ថា",
+    "ទូរទស្សន៍",
+    "日本語"
+   ],
+   "hotwords_score": 6.0,
+   "own": [
+    "ផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ",
+    "x :9"
+   ],
+   "own_score": 4.0,
+   "texts": {
+    "default": "ទូរទស្សន៍រាយការណ៍ថាផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ",
+    "off": "ទូរទស្សន៍រាយការណ៍ថា ផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ",
+    "own": "ទូរទស្សន៍រាយការណ៍ថា ផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ"
+   }
+  }
+ },
+ "normalize": [
+  {
+   "in": "សួស្តី ពិភពលោក។",
+   "out": "សួស្តី ពិភពលោក"
+  },
+  {
+   "in": "Hello,   World!",
+   "out": "hello world"
+  },
+  {
+   "in": "ខ្ញុំ​ទៅ​ផ្សារ ៕",
+   "out": "ខ្ញុំទៅផ្សារ"
+  },
+  {
+   "in": "école  É",
+   "out": "école é"
+  },
+  {
+   "in": "tab\tand\nnewline",
+   "out": "tab and newline"
+  },
+  {
+   "in": "ៗ repetition ៗ",
+   "out": "ៗ repetition ៗ"
+  },
+  {
+   "in": "price: $5 + 3% = ?",
+   "out": "price 5 3"
+  },
+  {
+   "in": "",
+   "out": ""
+  },
+  {
+   "in": "   ",
+   "out": ""
+  },
+  {
+   "in": "ＡＢＣ　ｄｅｆ",
+   "out": "ａｂｃ ｄｅｆ"
+  },
+  {
+   "in": "soft­hyphen ﻿bom",
+   "out": "softhyphen bom"
+  },
+  {
+   "in": "ab\u001cc",
+   "out": "a b c"
+  },
+  {
+   "in": "İstanbul ΣΑΣ",
+   "out": "i̇stanbul σας"
+  },
+  {
+   "in": "១២៣ 123",
+   "out": "១២៣ 123"
+  },
+  {
+   "in": "x\u0000y\u0007z",
+   "out": "xyz"
+  },
+  {
+   "in": "emoji 😀 ok",
+   "out": "emoji ok"
+  },
+  {
+   "in": "ក្រុមហ៊ុន «គីរី» (KiriTTS)",
+   "out": "ក្រុមហ៊ុន គីរី kiritts"
+  },
+  {
+   "in": "ទូរទស្សន៍ រាយការណ៍ថា ផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ",
+   "out": "ទូរទស្សន៍ រាយការណ៍ថា ផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ"
+  },
+  {
+   "in": "នៅក្នុងអាកាសធាតុក្តៅនៃមជ្ឈិមបូព៌ា ផ្ទះមិនសូវសំខាន់ទេ",
+   "out": "នៅក្នុងអាកាសធាតុក្តៅនៃមជ្ឈិមបូព៌ា ផ្ទះមិនសូវសំខាន់ទេ"
+  },
+  {
+   "in": "នៅក្នុងអាកាសធាតុក្តៅនៃមជ្ឈិមបូព៌ា ផ្ទះមិនសូវសំខាន់ទេ",
+   "out": "នៅក្នុងអាកាសធាតុក្តៅនៃមជ្ឈិមបូព៌ា ផ្ទះមិនសូវសំខាន់ទេ"
+  },
+  {
+   "in": "វាបាននាំមកនូវរថភ្លើង ឡាននិងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+   "out": "វាបាននាំមកនូវរថភ្លើង ឡាននិងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត"
+  }
+ ],
+ "cer": [
+  {
+   "ref": "សួស្តី ពិភពលោក",
+   "hyp": "សួស្តី ពិភពលោក",
+   "cer": 0.0
+  },
+  {
+   "ref": "សួស្តី ពិភពលោក",
+   "hyp": "សួស្ដី ពិភព",
+   "cer": 30.76923076923077
+  },
+  {
+   "ref": "hello world",
+   "hyp": "helo wrld!",
+   "cer": 20.0
+  },
+  {
+   "ref": "abc",
+   "hyp": "",
+   "cer": 100.0
+  },
+  {
+   "ref": "a",
+   "hyp": "abcdef",
+   "cer": 500.0
+  },
+  {
+   "ref": "Hello, World",
+   "hyp": "hello world",
+   "cer": 0.0
+  },
+  {
+   "ref": "ទូរទស្សន៍ រាយការណ៍ថា ផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ",
+   "hyp": "ទូរទស្សន៍រាយការណ៍ថាផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ",
+   "cer": 0.0
+  },
+  {
+   "ref": "នៅក្នុងអាកាសធាតុក្តៅនៃមជ្ឈិមបូព៌ា ផ្ទះមិនសូវសំខាន់ទេ",
+   "hyp": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ",
+   "cer": 5.882352941176471
+  },
+  {
+   "ref": "នៅក្នុងអាកាសធាតុក្តៅនៃមជ្ឈិមបូព៌ា ផ្ទះមិនសូវសំខាន់ទេ",
+   "hyp": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ",
+   "cer": 5.882352941176471
+  },
+  {
+   "ref": "វាបាននាំមកនូវរថភ្លើង ឡាននិងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+   "hyp": "វាបាននាំមកនូវរថភ្លើង ឡាន និងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+   "cer": 0.0
+  },
+  {
+   "ref": "វាបាននាំមកនូវរថភ្លើង ឡាននិងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+   "hyp": "វាបាននាំមកនូវរថភ្លើង ឡាននំធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+   "cer": 5.660377358490566
+  },
+  {
+   "ref": "ស្របគ្នានោះ មនុស្សប្រុសត្រូវបានតម្រូវឱ្យស្លៀកខោគ្របជិតលើជង្គង់",
+   "hyp": "ស្របគ្នានោះ មនុស្សប្រុសត្រូវបានតម្រូវឱ្យស្លៀកខោជិតលើជង្គង់",
+   "cer": 6.557377049180328
+  },
+  {
+   "ref": "ជំងឺនេះមានផ្ទុកនៅក្នុងសត្វជ្រូក បន្ទាប់មកចម្លងទៅមនុស្សតាមរយៈសត្វមូស",
+   "hyp": "ជំងឺនេះមានផ្ទុកនៅក្នុងសត្វជ្រូក បន្ទាប់មកចម្លងទៅមនុស្សតាមរយៈសត្វមូស",
+   "cer": 0.0
+  },
+  {
+   "ref": "ក្រុមអ្នកបោកចំបាប់ក៏បង្ហាញនូវការគោរពទៅដល់នាង luna ផងដែរ",
+   "hyp": "ក្រុមអ្នកបើកចំបាប់ក៏បង្ហាញនូវការគោរពទៅដល់នាងលន់ដែរផងដែរ",
+   "cer": 13.20754716981132
+  },
+  {
+   "ref": "បើអញ្ជឹង ខ្មៅដៃគឺជាមិត្តដ៏ល្អម្នាក់របស់មនុស្សជាច្រើននៅពេលដែលវាមានវត្តមាន",
+   "hyp": "បាយចឹងខ្មៅដៃគឺជាមិត្តដ៏ល្អម្នាក់របស់មនុស្សជាច្រើននៅពេលដែលវាមានវត្តមាន",
+   "cer": 7.042253521126761
+  },
+  {
+   "ref": "នៅប្រជុំកោះ និងបឹង អ្នកមិនចាំបាច់ត្រូវការទូកលំហែទេ",
+   "hyp": "នៅប្រជុំដោះរំបឹង អ្នកមិនចាំបាច់ត្រូវការទុកលម្ហែទេ",
+   "cer": 14.583333333333334
+  },
+  {
+   "ref": "មនុស្សជាច្រើនមិនគិតថាពួកវាជាសត្វដាយណូស័រទេ ពីព្រោះពួកវាមានរោមនិងអាចហោះបាន",
+   "hyp": "មនុស្សជាច្រើនមិនគិតថាពួកវាជាស្នាដៃនុសិរទេ ពីព្រោះពួកវាមានរោម និងអាចហោះបាន",
+   "cer": 11.11111111111111
+  },
+  {
+   "ref": "ដូចនេះ សញ្ញាចំណាំទំនងត្រូវបានគេដាក់បន្ថែម ដោយគ្រាន់តែជាស្លាកសញ្ញាតែប៉ុណ្ណោះ",
+   "hyp": "ដូចនេះសញ្ញាចំណាំទំនងត្រូវបានគេដាក់បន្ថែមដោយគ្រាន់ទេ guesប៉ុណ្ណោះ",
+   "cer": 21.91780821917808
+  },
+  {
+   "ref": "ផ្ទាំងទស្សនីយភាពត្រូវបញ្ចាំងទៅលើពីរ៉ាមីតទាំងឡាយ ហើយពីរ៉ាមីតដទៃទៀត ក៏ត្រូវបានបំភ្លឺភ្លើងដែរ",
+   "hyp": "ផ្ទាំងទស្សនីយភាពត្រូវបញ្ចាំងនៅលើពារបទាំងឡាយ ហើយពីរបៀបដកទៅទៀតក៏ត្រូវបានបំភ្លឺភ្លើងដែរ",
+   "cer": 15.909090909090908
+  },
+  {
+   "ref": "នៅក្រោមសមុទ្រវាកាន់តែស្តើង ហើយនៅក្រោមតំបន់ខ្ពង់រាបវាកាន់តែក្រាស់",
+   "hyp": "នៅក្រោមសមុទ្រវាកាន់តែស្តើង ហើយនៅក្រោមតំបន់ខ្ពង់រាបវាកាន់តែក្រាស់",
+   "cer": 0.0
+  },
+  {
+   "ref": "fellow wrestlers also paid tribute to luna",
+   "hyp": "philorestors also patribute to luna",
+   "cer": 25.0
+  },
+  {
+   "ref": "television reports show white smoke coming from the plant",
+   "hyp": "television reports show white small coming for the plant",
+   "cer": 10.204081632653061
+  },
+  {
+   "ref": "he referred to the rumors as political chatter and silliness",
+   "hyp": "he refers in the rumors as political chatter and sileness",
+   "cer": 13.72549019607843
+  },
+  {
+   "ref": "aerosmith have cancelled their remaining concerts on their tour",
+   "hyp": "arismeth had cancelled their remaining concerts on their tour",
+   "cer": 9.090909090909092
+  },
+  {
+   "ref": "thus the pencil was a good friend to many people when it came out",
+   "hyp": "this the pencil was good friend to many people when it came out",
+   "cer": 3.8461538461538463
+  },
+  {
+   "ref": "for the springboks it ended a five match losing streak",
+   "hyp": "for this spring box it ended a five match phosing streek",
+   "cer": 15.555555555555555
+  }
+ ],
+ "onnx": {
+  "encoder.onnx": {
+   "metadata": {
+    "comment": "streaming zipformer2",
+    "version": "1",
+    "model_author": "k2-fsa",
+    "T": "45",
+    "value_head_dims": "12,12,12,12,12,12",
+    "decode_chunk_len": "32",
+    "cnn_module_kernels": "31,31,15,15,15,31",
+    "model_type": "zipformer2",
+    "left_context_len": "128,64,32,16,32,64",
+    "num_encoder_layers": "2,2,2,2,2,2",
+    "query_head_dims": "32,32,32,32,32,32",
+    "encoder_dims": "192,256,256,256,256,256",
+    "num_heads": "4,4,4,8,4,4"
+   },
+   "inputs": [
+    {
+     "name": "x",
+     "shape": [
+      "N",
+      45,
+      80
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_0",
+     "shape": [
+      128,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_0",
+     "shape": [
+      1,
+      "N",
+      128,
+      144
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_0",
+     "shape": [
+      128,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_0",
+     "shape": [
+      128,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_0",
+     "shape": [
+      "N",
+      192,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_0",
+     "shape": [
+      "N",
+      192,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_1",
+     "shape": [
+      128,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_1",
+     "shape": [
+      1,
+      "N",
+      128,
+      144
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_1",
+     "shape": [
+      128,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_1",
+     "shape": [
+      128,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_1",
+     "shape": [
+      "N",
+      192,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_1",
+     "shape": [
+      "N",
+      192,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_2",
+     "shape": [
+      64,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_2",
+     "shape": [
+      1,
+      "N",
+      64,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_2",
+     "shape": [
+      64,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_2",
+     "shape": [
+      64,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_2",
+     "shape": [
+      "N",
+      256,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_2",
+     "shape": [
+      "N",
+      256,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_3",
+     "shape": [
+      64,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_3",
+     "shape": [
+      1,
+      "N",
+      64,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_3",
+     "shape": [
+      64,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_3",
+     "shape": [
+      64,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_3",
+     "shape": [
+      "N",
+      256,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_3",
+     "shape": [
+      "N",
+      256,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_4",
+     "shape": [
+      32,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_4",
+     "shape": [
+      1,
+      "N",
+      32,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_4",
+     "shape": [
+      32,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_4",
+     "shape": [
+      32,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_4",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_4",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_5",
+     "shape": [
+      32,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_5",
+     "shape": [
+      1,
+      "N",
+      32,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_5",
+     "shape": [
+      32,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_5",
+     "shape": [
+      32,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_5",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_5",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_6",
+     "shape": [
+      16,
+      "N",
+      256
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_6",
+     "shape": [
+      1,
+      "N",
+      16,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_6",
+     "shape": [
+      16,
+      "N",
+      96
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_6",
+     "shape": [
+      16,
+      "N",
+      96
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_6",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_6",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_7",
+     "shape": [
+      16,
+      "N",
+      256
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_7",
+     "shape": [
+      1,
+      "N",
+      16,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_7",
+     "shape": [
+      16,
+      "N",
+      96
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_7",
+     "shape": [
+      16,
+      "N",
+      96
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_7",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_7",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_8",
+     "shape": [
+      32,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_8",
+     "shape": [
+      1,
+      "N",
+      32,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_8",
+     "shape": [
+      32,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_8",
+     "shape": [
+      32,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_8",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_8",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_9",
+     "shape": [
+      32,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_9",
+     "shape": [
+      1,
+      "N",
+      32,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_9",
+     "shape": [
+      32,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_9",
+     "shape": [
+      32,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_9",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_9",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_10",
+     "shape": [
+      64,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_10",
+     "shape": [
+      1,
+      "N",
+      64,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_10",
+     "shape": [
+      64,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_10",
+     "shape": [
+      64,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_10",
+     "shape": [
+      "N",
+      256,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_10",
+     "shape": [
+      "N",
+      256,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_11",
+     "shape": [
+      64,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_11",
+     "shape": [
+      1,
+      "N",
+      64,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_11",
+     "shape": [
+      64,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_11",
+     "shape": [
+      64,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_11",
+     "shape": [
+      "N",
+      256,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_11",
+     "shape": [
+      "N",
+      256,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "embed_states",
+     "shape": [
+      "N",
+      128,
+      3,
+      19
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "processed_lens",
+     "shape": [
+      "N"
+     ],
+     "type": "tensor(int64)"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "encoder_out",
+     "shape": [
+      "N",
+      "Addencoder_out_dim_1",
+      512
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_0",
+     "shape": [
+      "Slicenew_cached_key_0_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_0",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_0_dim_2",
+      144
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_0",
+     "shape": [
+      "Slicenew_cached_val1_0_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_0",
+     "shape": [
+      "Slicenew_cached_val2_0_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_0",
+     "shape": [
+      "N",
+      192,
+      "Slicenew_cached_conv1_0_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_0",
+     "shape": [
+      "N",
+      192,
+      "Slicenew_cached_conv2_0_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_1",
+     "shape": [
+      "Slicenew_cached_key_1_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_1",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_1_dim_2",
+      144
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_1",
+     "shape": [
+      "Slicenew_cached_val1_1_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_1",
+     "shape": [
+      "Slicenew_cached_val2_1_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_1",
+     "shape": [
+      "N",
+      192,
+      "Slicenew_cached_conv1_1_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_1",
+     "shape": [
+      "N",
+      192,
+      "Slicenew_cached_conv2_1_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_2",
+     "shape": [
+      "Slicenew_cached_key_2_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_2",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_2_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_2",
+     "shape": [
+      "Slicenew_cached_val1_2_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_2",
+     "shape": [
+      "Slicenew_cached_val2_2_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_2",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_2_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_2",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_2_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_3",
+     "shape": [
+      "Slicenew_cached_key_3_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_3",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_3_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_3",
+     "shape": [
+      "Slicenew_cached_val1_3_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_3",
+     "shape": [
+      "Slicenew_cached_val2_3_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_3",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_3_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_3",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_3_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_4",
+     "shape": [
+      "Slicenew_cached_key_4_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_4",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_4_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_4",
+     "shape": [
+      "Slicenew_cached_val1_4_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_4",
+     "shape": [
+      "Slicenew_cached_val2_4_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_4",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_4_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_4",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_4_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_5",
+     "shape": [
+      "Slicenew_cached_key_5_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_5",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_5_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_5",
+     "shape": [
+      "Slicenew_cached_val1_5_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_5",
+     "shape": [
+      "Slicenew_cached_val2_5_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_5",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_5_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_5",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_5_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_6",
+     "shape": [
+      "Slicenew_cached_key_6_dim_0",
+      "N",
+      256
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_6",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_6_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_6",
+     "shape": [
+      "Slicenew_cached_val1_6_dim_0",
+      "N",
+      96
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_6",
+     "shape": [
+      "Slicenew_cached_val2_6_dim_0",
+      "N",
+      96
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_6",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_6_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_6",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_6_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_7",
+     "shape": [
+      "Slicenew_cached_key_7_dim_0",
+      "N",
+      256
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_7",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_7_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_7",
+     "shape": [
+      "Slicenew_cached_val1_7_dim_0",
+      "N",
+      96
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_7",
+     "shape": [
+      "Slicenew_cached_val2_7_dim_0",
+      "N",
+      96
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_7",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_7_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_7",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_7_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_8",
+     "shape": [
+      "Slicenew_cached_key_8_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_8",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_8_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_8",
+     "shape": [
+      "Slicenew_cached_val1_8_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_8",
+     "shape": [
+      "Slicenew_cached_val2_8_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_8",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_8_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_8",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_8_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_9",
+     "shape": [
+      "Slicenew_cached_key_9_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_9",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_9_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_9",
+     "shape": [
+      "Slicenew_cached_val1_9_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_9",
+     "shape": [
+      "Slicenew_cached_val2_9_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_9",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_9_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_9",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_9_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_10",
+     "shape": [
+      "Slicenew_cached_key_10_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_10",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_10_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_10",
+     "shape": [
+      "Slicenew_cached_val1_10_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_10",
+     "shape": [
+      "Slicenew_cached_val2_10_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_10",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_10_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_10",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_10_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_11",
+     "shape": [
+      "Slicenew_cached_key_11_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_11",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_11_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_11",
+     "shape": [
+      "Slicenew_cached_val1_11_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_11",
+     "shape": [
+      "Slicenew_cached_val2_11_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_11",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_11_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_11",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_11_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_embed_states",
+     "shape": [
+      "N",
+      128,
+      "Slicenew_embed_states_dim_2",
+      19
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_processed_lens",
+     "shape": [
+      "N"
+     ],
+     "type": "tensor(int64)"
+    }
+   ]
+  },
+  "encoder.int8.onnx": {
+   "metadata": {
+    "query_head_dims": "32,32,32,32,32,32",
+    "onnx.infer": "onnxruntime.quant",
+    "encoder_dims": "192,256,256,256,256,256",
+    "value_head_dims": "12,12,12,12,12,12",
+    "decode_chunk_len": "32",
+    "left_context_len": "128,64,32,16,32,64",
+    "comment": "streaming zipformer2",
+    "version": "1",
+    "model_author": "k2-fsa",
+    "T": "45",
+    "model_type": "zipformer2",
+    "cnn_module_kernels": "31,31,15,15,15,31",
+    "num_encoder_layers": "2,2,2,2,2,2",
+    "num_heads": "4,4,4,8,4,4"
+   },
+   "inputs": [
+    {
+     "name": "x",
+     "shape": [
+      "N",
+      45,
+      80
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_0",
+     "shape": [
+      128,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_0",
+     "shape": [
+      1,
+      "N",
+      128,
+      144
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_0",
+     "shape": [
+      128,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_0",
+     "shape": [
+      128,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_0",
+     "shape": [
+      "N",
+      192,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_0",
+     "shape": [
+      "N",
+      192,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_1",
+     "shape": [
+      128,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_1",
+     "shape": [
+      1,
+      "N",
+      128,
+      144
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_1",
+     "shape": [
+      128,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_1",
+     "shape": [
+      128,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_1",
+     "shape": [
+      "N",
+      192,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_1",
+     "shape": [
+      "N",
+      192,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_2",
+     "shape": [
+      64,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_2",
+     "shape": [
+      1,
+      "N",
+      64,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_2",
+     "shape": [
+      64,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_2",
+     "shape": [
+      64,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_2",
+     "shape": [
+      "N",
+      256,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_2",
+     "shape": [
+      "N",
+      256,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_3",
+     "shape": [
+      64,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_3",
+     "shape": [
+      1,
+      "N",
+      64,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_3",
+     "shape": [
+      64,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_3",
+     "shape": [
+      64,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_3",
+     "shape": [
+      "N",
+      256,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_3",
+     "shape": [
+      "N",
+      256,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_4",
+     "shape": [
+      32,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_4",
+     "shape": [
+      1,
+      "N",
+      32,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_4",
+     "shape": [
+      32,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_4",
+     "shape": [
+      32,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_4",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_4",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_5",
+     "shape": [
+      32,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_5",
+     "shape": [
+      1,
+      "N",
+      32,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_5",
+     "shape": [
+      32,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_5",
+     "shape": [
+      32,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_5",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_5",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_6",
+     "shape": [
+      16,
+      "N",
+      256
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_6",
+     "shape": [
+      1,
+      "N",
+      16,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_6",
+     "shape": [
+      16,
+      "N",
+      96
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_6",
+     "shape": [
+      16,
+      "N",
+      96
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_6",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_6",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_7",
+     "shape": [
+      16,
+      "N",
+      256
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_7",
+     "shape": [
+      1,
+      "N",
+      16,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_7",
+     "shape": [
+      16,
+      "N",
+      96
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_7",
+     "shape": [
+      16,
+      "N",
+      96
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_7",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_7",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_8",
+     "shape": [
+      32,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_8",
+     "shape": [
+      1,
+      "N",
+      32,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_8",
+     "shape": [
+      32,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_8",
+     "shape": [
+      32,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_8",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_8",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_9",
+     "shape": [
+      32,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_9",
+     "shape": [
+      1,
+      "N",
+      32,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_9",
+     "shape": [
+      32,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_9",
+     "shape": [
+      32,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_9",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_9",
+     "shape": [
+      "N",
+      256,
+      7
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_10",
+     "shape": [
+      64,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_10",
+     "shape": [
+      1,
+      "N",
+      64,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_10",
+     "shape": [
+      64,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_10",
+     "shape": [
+      64,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_10",
+     "shape": [
+      "N",
+      256,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_10",
+     "shape": [
+      "N",
+      256,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_key_11",
+     "shape": [
+      64,
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_nonlin_attn_11",
+     "shape": [
+      1,
+      "N",
+      64,
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val1_11",
+     "shape": [
+      64,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_val2_11",
+     "shape": [
+      64,
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv1_11",
+     "shape": [
+      "N",
+      256,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "cached_conv2_11",
+     "shape": [
+      "N",
+      256,
+      15
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "embed_states",
+     "shape": [
+      "N",
+      128,
+      3,
+      19
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "processed_lens",
+     "shape": [
+      "N"
+     ],
+     "type": "tensor(int64)"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "encoder_out",
+     "shape": [
+      "N",
+      "Addencoder_out_dim_1",
+      512
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_0",
+     "shape": [
+      "Slicenew_cached_key_0_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_0",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_0_dim_2",
+      144
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_0",
+     "shape": [
+      "Slicenew_cached_val1_0_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_0",
+     "shape": [
+      "Slicenew_cached_val2_0_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_0",
+     "shape": [
+      "N",
+      192,
+      "Slicenew_cached_conv1_0_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_0",
+     "shape": [
+      "N",
+      192,
+      "Slicenew_cached_conv2_0_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_1",
+     "shape": [
+      "Slicenew_cached_key_1_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_1",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_1_dim_2",
+      144
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_1",
+     "shape": [
+      "Slicenew_cached_val1_1_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_1",
+     "shape": [
+      "Slicenew_cached_val2_1_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_1",
+     "shape": [
+      "N",
+      192,
+      "Slicenew_cached_conv1_1_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_1",
+     "shape": [
+      "N",
+      192,
+      "Slicenew_cached_conv2_1_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_2",
+     "shape": [
+      "Slicenew_cached_key_2_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_2",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_2_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_2",
+     "shape": [
+      "Slicenew_cached_val1_2_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_2",
+     "shape": [
+      "Slicenew_cached_val2_2_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_2",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_2_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_2",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_2_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_3",
+     "shape": [
+      "Slicenew_cached_key_3_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_3",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_3_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_3",
+     "shape": [
+      "Slicenew_cached_val1_3_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_3",
+     "shape": [
+      "Slicenew_cached_val2_3_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_3",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_3_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_3",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_3_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_4",
+     "shape": [
+      "Slicenew_cached_key_4_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_4",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_4_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_4",
+     "shape": [
+      "Slicenew_cached_val1_4_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_4",
+     "shape": [
+      "Slicenew_cached_val2_4_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_4",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_4_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_4",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_4_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_5",
+     "shape": [
+      "Slicenew_cached_key_5_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_5",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_5_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_5",
+     "shape": [
+      "Slicenew_cached_val1_5_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_5",
+     "shape": [
+      "Slicenew_cached_val2_5_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_5",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_5_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_5",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_5_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_6",
+     "shape": [
+      "Slicenew_cached_key_6_dim_0",
+      "N",
+      256
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_6",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_6_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_6",
+     "shape": [
+      "Slicenew_cached_val1_6_dim_0",
+      "N",
+      96
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_6",
+     "shape": [
+      "Slicenew_cached_val2_6_dim_0",
+      "N",
+      96
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_6",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_6_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_6",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_6_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_7",
+     "shape": [
+      "Slicenew_cached_key_7_dim_0",
+      "N",
+      256
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_7",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_7_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_7",
+     "shape": [
+      "Slicenew_cached_val1_7_dim_0",
+      "N",
+      96
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_7",
+     "shape": [
+      "Slicenew_cached_val2_7_dim_0",
+      "N",
+      96
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_7",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_7_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_7",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_7_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_8",
+     "shape": [
+      "Slicenew_cached_key_8_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_8",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_8_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_8",
+     "shape": [
+      "Slicenew_cached_val1_8_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_8",
+     "shape": [
+      "Slicenew_cached_val2_8_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_8",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_8_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_8",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_8_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_9",
+     "shape": [
+      "Slicenew_cached_key_9_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_9",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_9_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_9",
+     "shape": [
+      "Slicenew_cached_val1_9_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_9",
+     "shape": [
+      "Slicenew_cached_val2_9_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_9",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_9_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_9",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_9_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_10",
+     "shape": [
+      "Slicenew_cached_key_10_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_10",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_10_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_10",
+     "shape": [
+      "Slicenew_cached_val1_10_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_10",
+     "shape": [
+      "Slicenew_cached_val2_10_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_10",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_10_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_10",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_10_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_key_11",
+     "shape": [
+      "Slicenew_cached_key_11_dim_0",
+      "N",
+      128
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_nonlin_attn_11",
+     "shape": [
+      1,
+      "N",
+      "Slicenew_cached_nonlin_attn_11_dim_2",
+      192
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val1_11",
+     "shape": [
+      "Slicenew_cached_val1_11_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_val2_11",
+     "shape": [
+      "Slicenew_cached_val2_11_dim_0",
+      "N",
+      48
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv1_11",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv1_11_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_cached_conv2_11",
+     "shape": [
+      "N",
+      256,
+      "Slicenew_cached_conv2_11_dim_2"
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_embed_states",
+     "shape": [
+      "N",
+      128,
+      "Slicenew_embed_states_dim_2",
+      19
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "new_processed_lens",
+     "shape": [
+      "N"
+     ],
+     "type": "tensor(int64)"
+    }
+   ]
+  },
+  "decoder.onnx": {
+   "metadata": {
+    "context_size": "2",
+    "vocab_size": "500"
+   },
+   "inputs": [
+    {
+     "name": "y",
+     "shape": [
+      "N",
+      2
+     ],
+     "type": "tensor(int64)"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "decoder_out",
+     "shape": [
+      "N",
+      512
+     ],
+     "type": "tensor(float)"
+    }
+   ]
+  },
+  "decoder.int8.onnx": {
+   "metadata": {
+    "onnx.infer": "onnxruntime.quant",
+    "context_size": "2",
+    "vocab_size": "500"
+   },
+   "inputs": [
+    {
+     "name": "y",
+     "shape": [
+      "N",
+      2
+     ],
+     "type": "tensor(int64)"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "decoder_out",
+     "shape": [
+      "N",
+      512
+     ],
+     "type": "tensor(float)"
+    }
+   ]
+  },
+  "joiner.onnx": {
+   "metadata": {
+    "joiner_dim": "512"
+   },
+   "inputs": [
+    {
+     "name": "encoder_out",
+     "shape": [
+      "N",
+      512
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "decoder_out",
+     "shape": [
+      "N",
+      512
+     ],
+     "type": "tensor(float)"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "logit",
+     "shape": [
+      "N",
+      500
+     ],
+     "type": "tensor(float)"
+    }
+   ]
+  },
+  "joiner.int8.onnx": {
+   "metadata": {
+    "joiner_dim": "512",
+    "onnx.infer": "onnxruntime.quant"
+   },
+   "inputs": [
+    {
+     "name": "encoder_out",
+     "shape": [
+      "N",
+      512
+     ],
+     "type": "tensor(float)"
+    },
+    {
+     "name": "decoder_out",
+     "shape": [
+      "N",
+      512
+     ],
+     "type": "tensor(float)"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "logit",
+     "shape": [
+      "N",
+      500
+     ],
+     "type": "tensor(float)"
+    }
+   ]
+  }
+ },
+ "clips": [
+  {
+   "id": 281,
+   "lang": "km",
+   "file": "km_0281.wav",
+   "ref": "ទូរទស្សន៍ រាយការណ៍ថា ផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ",
+   "samples": 74880,
+   "duration": 4.68,
+   "out": {
+    "greedy_fp32": "ទូរទស្សន៍រាយការណ៍ថាផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ",
+    "greedy_bp1_fp32": "ទូរទស្សន៍រាយការណ៍ថា ផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ",
+    "beam_fp32": "ទូរទស្សន៍រាយការណ៍ថា ផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ",
+    "beam_bp1_fp32": "ទូរទស្សន៍រាយការណ៍ថា ផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ",
+    "beam_bp1.5_fp32": "ទូរទស្សន៍រាយការណ៍ថា ផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ",
+    "greedy_int8": "ទូរទស្សន៍រាយការណ៍ថាផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ",
+    "beam_bp1_int8": "ទូរទស្សន៍រាយការណ៍ថា ផ្សែងពណ៌សដែលឃើញគឺចេញពីរុក្ខជាតិ"
+   }
+  },
+  {
+   "id": 211,
+   "lang": "km",
+   "file": "km_0211.wav",
+   "ref": "នៅក្នុងអាកាសធាតុក្តៅនៃមជ្ឈិមបូព៌ា ផ្ទះមិនសូវសំខាន់ទេ",
+   "samples": 80640,
+   "duration": 5.04,
+   "out": {
+    "greedy_fp32": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ",
+    "greedy_bp1_fp32": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ",
+    "beam_fp32": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ",
+    "beam_bp1_fp32": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ",
+    "beam_bp1.5_fp32": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ",
+    "greedy_int8": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ",
+    "beam_bp1_int8": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ"
+   }
+  },
+  {
+   "id": 56,
+   "lang": "km",
+   "file": "km_0056.wav",
+   "ref": "នៅក្នុងអាកាសធាតុក្តៅនៃមជ្ឈិមបូព៌ា ផ្ទះមិនសូវសំខាន់ទេ",
+   "samples": 87360,
+   "duration": 5.46,
+   "out": {
+    "greedy_fp32": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ",
+    "greedy_bp1_fp32": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ា ផ្ទះមិនសូវសំខាន់ទេ",
+    "beam_fp32": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ា ផ្ទះមិនសូវសំខាន់ទេ",
+    "beam_bp1_fp32": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ា ផ្ទះមិនសូវសំខាន់ទេ",
+    "beam_bp1.5_fp32": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ា ផ្ទះមិនសូវសំខាន់ទេ",
+    "greedy_int8": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ាផ្ទះមិនសូវសំខាន់ទេ",
+    "beam_bp1_int8": "នៅក្នុងអាកាសធាតុក្តៅនៃមធ្យមបូព៌ា ផ្ទះមិនសូវសំខាន់ទេ"
+   }
+  },
+  {
+   "id": 293,
+   "lang": "km",
+   "file": "km_0293.wav",
+   "ref": "វាបាននាំមកនូវរថភ្លើង ឡាននិងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+   "samples": 87360,
+   "duration": 5.46,
+   "out": {
+    "greedy_fp32": "វាបាននាំមកនូវរថភ្លើង ឡាន និងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+    "greedy_bp1_fp32": "វាបាននាំមកនូវរថភ្លើង ឡាន និងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+    "beam_fp32": "វាបាននាំមកនូវរថភ្លើង ឡាន និងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+    "beam_bp1_fp32": "វាបាននាំមកនូវរថភ្លើង ឡាន និងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+    "beam_bp1.5_fp32": "វាបាននាំមកនូវរថភ្លើង ឡាន និងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+    "greedy_int8": "វាបាននាំមកនូវរថភ្លើង ឡាន និងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+    "beam_bp1_int8": "វាបាននាំមកនូវរថភ្លើង ឡាន និងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត"
+   }
+  },
+  {
+   "id": 298,
+   "lang": "km",
+   "file": "km_0298.wav",
+   "ref": "វាបាននាំមកនូវរថភ្លើង ឡាននិងមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+   "samples": 88320,
+   "duration": 5.52,
+   "out": {
+    "greedy_fp32": "វាបាននាំមកនូវរថភ្លើង ឡាននំធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+    "greedy_bp1_fp32": "វាបាននាំមកនូវរថភ្លើង ឡាននំមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+    "beam_fp32": "វាបាននាំមកនូវរថភ្លើង ឡាននំធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+    "beam_bp1_fp32": "វាបាននាំមកនូវរថភ្លើង ឡាននំមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+    "beam_bp1.5_fp32": "វាបាននាំមកនូវរថភ្លើង ឡាន នំមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+    "greedy_int8": "វាបាននាំមកនូវរថភ្លើង ឡាននំធ្យោបាយធ្វើដំណើរជាច្រើនទៀត",
+    "beam_bp1_int8": "វាបាននាំមកនូវរថភ្លើង ឡាននំមធ្យោបាយធ្វើដំណើរជាច្រើនទៀត"
+   }
+  },
+  {
+   "id": 610,
+   "lang": "km",
+   "file": "km_0610.wav",
+   "ref": "ស្របគ្នានោះ មនុស្សប្រុសត្រូវបានតម្រូវឱ្យស្លៀកខោគ្របជិតលើជង្គង់",
+   "samples": 96000,
+   "duration": 6.0,
+   "out": {
+    "greedy_fp32": "ស្របគ្នានោះ មនុស្សប្រុសត្រូវបានតម្រូវឱ្យស្លៀកខោជិតលើជង្គង់",
+    "greedy_bp1_fp32": "ស្របគ្នានោះ មនុស្សប្រុសត្រូវបានតម្រូវឱ្យស្លៀកខោជិតលើជង្គង់",
+    "beam_fp32": "ស្របគ្នានោះ មនុស្សប្រុសត្រូវបានតម្រូវឱ្យស្លៀកខោជិតលើជង្គង់",
+    "beam_bp1_fp32": "ស្របគ្នានោះ មនុស្សប្រុសត្រូវបានតម្រូវឱ្យស្លៀកខោជិតលើជង្គង់",
+    "beam_bp1.5_fp32": "ស្របគ្នានោះ មនុស្សប្រុសត្រូវបានតម្រូវឱ្យស្លៀកខោគ្រាប់ចិត្តលើជង្គង់",
+    "greedy_int8": "ស្របគ្នានោះ មនុស្សប្រុសត្រូវបានតម្រូវឱ្យស្លៀកខោជិតលើជង្គង់",
+    "beam_bp1_int8": "ស្របគ្នានោះ មនុស្សប្រុសត្រូវបានតម្រូវឱ្យស្លៀកខោជិតលើជង្គង់"
+   }
+  },
+  {
+   "id": 43,
+   "lang": "km",
+   "file": "km_0043.wav",
+   "ref": "ជំងឺនេះមានផ្ទុកនៅក្នុងសត្វជ្រូក បន្ទាប់មកចម្លងទៅមនុស្សតាមរយៈសត្វមូស",
+   "samples": 96960,
+   "duration": 6.06,
+   "out": {
+    "greedy_fp32": "ជំងឺនេះមានផ្ទុកនៅក្នុងសត្វជ្រូក បន្ទាប់មកចម្លងទៅមនុស្សតាមរយៈសត្វមូស",
+    "greedy_bp1_fp32": "ជំងឺនេះមានផ្ទុកនៅក្នុងសត្វជ្រូក បន្ទាប់មកចម្លងទៅមនុស្សតាមរយៈសត្វមូស",
+    "beam_fp32": "ជំងឺនេះមានផ្ទុកនៅក្នុងសត្វជ្រូក បន្ទាប់មកចម្លងទៅមនុស្សតាមរយៈសត្វមូស",
+    "beam_bp1_fp32": "ជំងឺនេះមានផ្ទុកនៅក្នុងសត្វជ្រូក បន្ទាប់មកចម្លងទៅមនុស្សតាមរយៈសត្វមូស",
+    "beam_bp1.5_fp32": "ជំងឺនេះមានផ្ទុកនៅក្នុងសត្វជ្រូក បន្ទាប់មកចម្លងទៅមនុស្សតាមរយៈសត្វមូស",
+    "greedy_int8": "ជំងឺនេះមានផ្ទុកនៅក្នុងសត្វជ្រូក បន្ទាប់មកចម្លងទៅមនុស្សតាមរយៈសត្វមូស",
+    "beam_bp1_int8": "ជំងឺនេះមានផ្ទុកនៅក្នុងសត្វជ្រូក បន្ទាប់មកចម្លងទៅមនុស្សតាមរយៈសត្វមូស"
+   }
+  },
+  {
+   "id": 136,
+   "lang": "km",
+   "file": "km_0136.wav",
+   "ref": "ក្រុមអ្នកបោកចំបាប់ក៏បង្ហាញនូវការគោរពទៅដល់នាង luna ផងដែរ",
+   "samples": 97920,
+   "duration": 6.12,
+   "out": {
+    "greedy_fp32": "ក្រុមអ្នកបើកចំបាប់ក៏បង្ហាញនូវការគោរពទៅដល់នាងលន់ដែរផងដែរ",
+    "greedy_bp1_fp32": "ក្រុមអ្នកបើកចំបាប់ក៏បង្ហាញនូវការគោរពទៅដល់នាងលូនដែរផងដែរ",
+    "beam_fp32": "ក្រុមអ្នកបើកចំបាប់ក៏បង្ហាញនូវការគោរពទៅដល់នាងលូនដែរផងដែរ",
+    "beam_bp1_fp32": "ក្រុមអ្នកបើកចំបាប់ក៏បង្ហាញនូវការគោរពទៅដល់នាងលូនដែរផងដែរ",
+    "beam_bp1.5_fp32": "ក្រុមអ្នកបើកចំបាប់ក៏បង្ហាញនូវការគោរពទៅដល់នាងលូនដែរផងដែរ",
+    "greedy_int8": "ក្រុមអ្នកបើកចំបាប់ក៏បង្ហាញនូវការគោរពទៅដល់នាងលន់ដែរផងដែរ",
+    "beam_bp1_int8": "ក្រុមអ្នកបើកចំបាប់ក៏បង្ហាញនូវការគោរពទៅដល់នាងលូនដែរផងដែរ"
+   }
+  },
+  {
+   "id": 667,
+   "lang": "km",
+   "file": "km_0667.wav",
+   "ref": "បើអញ្ជឹង ខ្មៅដៃគឺជាមិត្តដ៏ល្អម្នាក់របស់មនុស្សជាច្រើននៅពេលដែលវាមានវត្តមាន",
+   "samples": 102720,
+   "duration": 6.42,
+   "out": {
+    "greedy_fp32": "បាយចឹងខ្មៅដៃគឺជាមិត្តដ៏ល្អម្នាក់របស់មនុស្សជាច្រើននៅពេលដែលវាមានវត្តមាន",
+    "greedy_bp1_fp32": "បាយចឹងខ្មៅដៃគឺជាមិត្តដ៏ល្អម្នាក់របស់មនុស្សជាច្រើន នៅពេលដែលវាមានវត្តមាន",
+    "beam_fp32": "បាយចឹង ខ្មៅដៃគឺជាមិត្តដ៏ល្អម្នាក់របស់មនុស្សជាច្រើននៅពេលដែលវាមានវត្តមាន",
+    "beam_bp1_fp32": "បាយចឹង ខ្មៅដៃគឺជាមិត្តដ៏ល្អម្នាក់របស់មនុស្សជាច្រើន នៅពេលដែលវាមានវត្តមាន",
+    "beam_bp1.5_fp32": "បាយចឹង ខ្មៅដៃគឺជាមិត្តដ៏ល្អម្នាក់របស់មនុស្សជាច្រើន នៅពេលដែលវាមានវត្តមាន",
+    "greedy_int8": "បាយចឹងខ្មៅដៃគឺជាមិត្តដ៏ល្អម្នាក់របស់មនុស្សជាច្រើននៅពេលដែលវាមានវត្តមាន",
+    "beam_bp1_int8": "បាយចឹង ខ្មៅដៃគឺជាមិត្តដ៏ល្អម្នាក់របស់មនុស្សជាច្រើន នៅពេលដែលវាមានវត្តមាន"
+   }
+  },
+  {
+   "id": 338,
+   "lang": "km",
+   "file": "km_0338.wav",
+   "ref": "នៅប្រជុំកោះ និងបឹង អ្នកមិនចាំបាច់ត្រូវការទូកលំហែទេ",
+   "samples": 103680,
+   "duration": 6.48,
+   "out": {
+    "greedy_fp32": "នៅប្រជុំដោះរំបឹង អ្នកមិនចាំបាច់ត្រូវការទុកលម្ហែទេ",
+    "greedy_bp1_fp32": "នៅប្រជុំដោះរំបឹង អ្នកមិនចាំបាច់ត្រូវការទុក្ខលំហែទេ",
+    "beam_fp32": "នៅប្រជុំដោះរំបឹង អ្នកមិនចាំបាច់ត្រូវការទុក្ខលំហែទេ",
+    "beam_bp1_fp32": "នៅប្រជុំដោះរំបឹង អ្នកមិនចាំបាច់ត្រូវការទុក្ខលំហែទេ",
+    "beam_bp1.5_fp32": "នៅប្រជុំដោះរំបឹង អ្នកមិនចាំបាច់ត្រូវការទុក្ខលំហែទេ",
+    "greedy_int8": "នៅប្រជុំដោះរំបឹង អ្នកមិនចាំបាច់ត្រូវការទុកលម្ហែទេ",
+    "beam_bp1_int8": "នៅប្រជុំដោះរំបឹង អ្នកមិនចាំបាច់ត្រូវការទុក្ខលំហែទេ"
+   }
+  },
+  {
+   "id": 704,
+   "lang": "km",
+   "file": "km_0704.wav",
+   "ref": "មនុស្សជាច្រើនមិនគិតថាពួកវាជាសត្វដាយណូស័រទេ ពីព្រោះពួកវាមានរោមនិងអាចហោះបាន",
+   "samples": 103680,
+   "duration": 6.48,
+   "out": {
+    "greedy_fp32": "មនុស្សជាច្រើនមិនគិតថាពួកវាជាស្នាដៃនុសិរទេ ពីព្រោះពួកវាមានរោម និងអាចហោះបាន",
+    "greedy_bp1_fp32": "មនុស្សជាច្រើនមិនគិតថាពួកវាជាស្នាដៃនុសិរទេ ពីព្រោះពួកវាមានរោម និងអាចហោះបាន",
+    "beam_fp32": "មនុស្សជាច្រើនមិនគិតថាពួកវាជាស្នាដៃនុសិរទេ ពីព្រោះពួកវាមានរោម និងអាចហោះបាន",
+    "beam_bp1_fp32": "មនុស្សជាច្រើនមិនគិតថាពួកវាជាស្នាដៃនូស័រទេ ពីព្រោះពួកវាមានរោម និងអាចហោះបាន",
+    "beam_bp1.5_fp32": "មនុស្សជាច្រើនមិនគិតថាពួកវាជាស្នាដៃនុសិរទេ ពីព្រោះពួកវាមានរោម និងអាចហោះបាន",
+    "greedy_int8": "មនុស្សជាច្រើនមិនគិតថាពួកវាជាស្នាដៃនុសិរទេ ពីព្រោះពួកវាមានរោម និងអាចហោះបាន",
+    "beam_bp1_int8": "មនុស្សជាច្រើនមិនគិតថាពួកវាជាស្នាដៃនូស័រទេ ពីព្រោះពួកវាមានរោម និងអាចហោះបាន"
+   }
+  },
+  {
+   "id": 181,
+   "lang": "km",
+   "file": "km_0181.wav",
+   "ref": "ដូចនេះ សញ្ញាចំណាំទំនងត្រូវបានគេដាក់បន្ថែម ដោយគ្រាន់តែជាស្លាកសញ្ញាតែប៉ុណ្ណោះ",
+   "samples": 104640,
+   "duration": 6.54,
+   "out": {
+    "greedy_fp32": "ដូចនេះសញ្ញាចំណាំទំនងត្រូវបានគេដាក់បន្ថែមដោយគ្រាន់ទេ guesប៉ុណ្ណោះ",
+    "greedy_bp1_fp32": "ដូចនេះសញ្ញាចំណាំទំនងត្រូវបានគេដាក់បន្ថែមដោយគ្រាន់ទេ គឺ កាសសញ្ញាតែប៉ុណ្ណោះ",
+    "beam_fp32": "ដូចនេះសញ្ញាចំណាំទំនងត្រូវបានគេដាក់បន្ថែមដោយគ្រាន់ទេសក្សសញ្ញាតែប៉ុណ្ណោះ",
+    "beam_bp1_fp32": "ដូចនេះ សញ្ញាចំណាំទំនងត្រូវបានគេដាក់បន្ថែមដោយគ្រាន់តែ discus សញ្ញាតែប៉ុណ្ណោះ",
+    "beam_bp1.5_fp32": "ដូចនេះ សញ្ញាចំណាំទំនងត្រូវបានគេដាក់បន្ថែមដោយគ្រាន់តែ discus សញ្ញាតែប៉ុណ្ណោះ",
+    "greedy_int8": "ដូចនេះសញ្ញាចំណាំទំនងត្រូវបានគេដាក់បន្ថែមដោយគ្រាន់ទេ guesar តែប៉ុណ្ណោះ",
+    "beam_bp1_int8": "ដូចនេះ សញ្ញាចំណាំទំនងត្រូវបានគេដាក់បន្ថែមដោយគ្រាន់តែ discus សញ្ញាតែប៉ុណ្ណោះ"
+   }
+  },
+  {
+   "id": 299,
+   "lang": "km",
+   "file": "km_0299.wav",
+   "ref": "ផ្ទាំងទស្សនីយភាពត្រូវបញ្ចាំងទៅលើពីរ៉ាមីតទាំងឡាយ ហើយពីរ៉ាមីតដទៃទៀត ក៏ត្រូវបានបំភ្លឺភ្លើងដែរ",
+   "samples": 104640,
+   "duration": 6.54,
+   "out": {
+    "greedy_fp32": "ផ្ទាំងទស្សនីយភាពត្រូវបញ្ចាំងនៅលើពារបទាំងឡាយ ហើយពីរបៀបដកទៅទៀតក៏ត្រូវបានបំភ្លឺភ្លើងដែរ",
+    "greedy_bp1_fp32": "ផ្ទាំងទស្សនីយភាពត្រូវបញ្ចាំងនៅលើពាររបៀបទាំងឡាយ ហើយពីរបៀបដកទៅទៀតក៏ត្រូវបានបំភ្លេចភ្លើងដែរ",
+    "beam_fp32": "ផ្ទាំងទស្សនីយភាពត្រូវបញ្ចាំងនៅលើពាក្យទាំងឡាយ ហើយពីរបៀបដកទៅទៀតក៏ត្រូវបានបំភ្លឺភ្លើងដែរ",
+    "beam_bp1_fp32": "ផ្ទាំងទស្សនីយភាពឆ្លុះបញ្ចាំងនៅលើពាររបៀបទាំងឡាយ ហើយពីរបៀបដកទៅទៀតក៏ត្រូវបានបំភ្លេចភ្លើងដែរ",
+    "beam_bp1.5_fp32": "ផ្ទាំងទស្សនីយភាពឆ្លុះបញ្ចាំងនៅលើពាររបៀបទាំងឡាយ ហើយពីរបៀបដកទៅទៀតក៏ត្រូវបានបំភ្លេចភ្លើងដែរ",
+    "greedy_int8": "ផ្ទាំងទស្សនីយភាពត្រូវបញ្ចាំងនៅលើពារបបទាំងឡាយ ហើយពីរបៀបដកទៅទៀតក៏ត្រូវបានបំភ្លឺភ្លើងដែរ",
+    "beam_bp1_int8": "ផ្ទាំងទស្សនីយភាពឆ្លុះបញ្ចាំងនៅលើពាររបៀបទាំងឡាយ ហើយពីរបៀបដកទៅទៀតក៏ត្រូវបានបំភ្លេចភ្លើងដែរ"
+   }
+  },
+  {
+   "id": 381,
+   "lang": "km",
+   "file": "km_0381.wav",
+   "ref": "នៅក្រោមសមុទ្រវាកាន់តែស្តើង ហើយនៅក្រោមតំបន់ខ្ពង់រាបវាកាន់តែក្រាស់",
+   "samples": 105600,
+   "duration": 6.6,
+   "out": {
+    "greedy_fp32": "នៅក្រោមសមុទ្រវាកាន់តែស្តើង ហើយនៅក្រោមតំបន់ខ្ពង់រាបវាកាន់តែក្រាស់",
+    "greedy_bp1_fp32": "នៅក្រោមសមុទ្រ វាកាន់តែស្តើង ហើយនៅក្រោមតំបន់ខ្ពង់រាបវាកាន់តែក្រាស់",
+    "beam_fp32": "នៅក្រោមសមុទ្រ វាកាន់តែស្ដើង ហើយនៅក្រោមតំបន់ខ្ពង់រាបវាកាន់តែក្រាស់",
+    "beam_bp1_fp32": "នៅក្រោមសមុទ្រ វាកាន់តែស្ដើង ហើយនៅក្រោមតំបន់ខ្ពង់រាបវាកាន់តែក្រាស់",
+    "beam_bp1.5_fp32": "នៅក្រោមសមុទ្រ វាកាន់តែស្ដើង ហើយនៅក្រោមតំបន់ខ្ពង់រាបវាកាន់តែក្រាស់",
+    "greedy_int8": "នៅក្រោមសមុទ្រ វាកាន់តែស្តើង ហើយនៅក្រោមតំបន់ខ្ពង់រាបវាកាន់តែក្រាស់",
+    "beam_bp1_int8": "នៅក្រោមសមុទ្រ វាកាន់តែស្ដើង ហើយនៅក្រោមតំបន់ខ្ពង់រាបវាកាន់តែក្រាស់"
+   }
+  },
+  {
+   "id": 572,
+   "lang": "en",
+   "file": "en_0572.wav",
+   "ref": "fellow wrestlers also paid tribute to luna",
+   "samples": 57600,
+   "duration": 3.6,
+   "out": {
+    "greedy_fp32": "philorestors also patribute to luna",
+    "greedy_bp1_fp32": "philorestors also pay tribute to luna",
+    "beam_fp32": "philorestors also pay tribute to luna",
+    "beam_bp1_fp32": "philorestors also pay tribute to luna",
+    "beam_bp1.5_fp32": "philorestors also pay tribute to luna",
+    "greedy_int8": "philorestors also pay tribute to luna",
+    "beam_bp1_int8": "philorestors also pay tribute to luna"
+   }
+  },
+  {
+   "id": 165,
+   "lang": "en",
+   "file": "en_0165.wav",
+   "ref": "television reports show white smoke coming from the plant",
+   "samples": 61440,
+   "duration": 3.84,
+   "out": {
+    "greedy_fp32": "television reports show white small coming for the plant",
+    "greedy_bp1_fp32": "television reports show white small coming for the plant",
+    "beam_fp32": "television reports show white small coming for the plant",
+    "beam_bp1_fp32": "television reports show white small coming for the plant",
+    "beam_bp1.5_fp32": "television reports show white small coming for the plant",
+    "greedy_int8": "television reports show white small coming for the plant",
+    "beam_bp1_int8": "television reports show white small coming for the plant"
+   }
+  },
+  {
+   "id": 297,
+   "lang": "en",
+   "file": "en_0297.wav",
+   "ref": "he referred to the rumors as political chatter and silliness",
+   "samples": 61440,
+   "duration": 3.84,
+   "out": {
+    "greedy_fp32": "he refers in the rumors as political chatter and sileness",
+    "greedy_bp1_fp32": "he refers in the rumors as political chatter and sileness",
+    "beam_fp32": "he refer to the rumors as political chatter and sileness",
+    "beam_bp1_fp32": "he refer to the rumors as political chatter and sileness",
+    "beam_bp1.5_fp32": "he referred to the rumors as political chatter and sileness",
+    "greedy_int8": "he refers in the rumors as political chatter and sileness",
+    "beam_bp1_int8": "he refer to the rumors as political chatter and sileness"
+   }
+  },
+  {
+   "id": 315,
+   "lang": "en",
+   "file": "en_0315.wav",
+   "ref": "aerosmith have cancelled their remaining concerts on their tour",
+   "samples": 63360,
+   "duration": 3.96,
+   "out": {
+    "greedy_fp32": "arismeth had cancelled their remaining concerts on their tour",
+    "greedy_bp1_fp32": "arismeth had cancelled their remaining concerts on their tour",
+    "beam_fp32": "arismith had cancelled their remaining concerts on their tour",
+    "beam_bp1_fp32": "arismith had cancelled their remaining concerts on their tour",
+    "beam_bp1.5_fp32": "arismith had cancelled their remaining concerts on their tour",
+    "greedy_int8": "arismith had cancelled the remaining concerts on their tour",
+    "beam_bp1_int8": "arismith had cancelled their remaining concerts on their tour"
+   }
+  },
+  {
+   "id": 563,
+   "lang": "en",
+   "file": "en_0563.wav",
+   "ref": "thus the pencil was a good friend to many people when it came out",
+   "samples": 63360,
+   "duration": 3.96,
+   "out": {
+    "greedy_fp32": "this the pencil was good friend to many people when it came out",
+    "greedy_bp1_fp32": "thus the pencil was good friend to many people when it came out",
+    "beam_fp32": "this the pencil was good friend to many people when it came out",
+    "beam_bp1_fp32": "thus the pencil was good friend to many people when it came out",
+    "beam_bp1.5_fp32": "thus the pencil was good friend to many people when it came out",
+    "greedy_int8": "this the pencil was good friend to many people when it came out",
+    "beam_bp1_int8": "thus the pencil was good friend to many people when it came out"
+   }
+  },
+  {
+   "id": 270,
+   "lang": "en",
+   "file": "en_0270.wav",
+   "ref": "for the springboks it ended a five match losing streak",
+   "samples": 64320,
+   "duration": 4.02,
+   "out": {
+    "greedy_fp32": "for this spring box it ended a five match phosing streek",
+    "greedy_bp1_fp32": "for this spring box it ended a five match phosing streek",
+    "beam_fp32": "for this spring box it ended a five match posing streek",
+    "beam_bp1_fp32": "for this spring box it ended a five match posing streek",
+    "beam_bp1.5_fp32": "for this spring box it ended a five match posing streek",
+    "greedy_int8": "for this spring box it ended a five match phising streek",
+    "beam_bp1_int8": "for the spring box it ended a five match posing streek"
+   }
+  }
+ ]
+}

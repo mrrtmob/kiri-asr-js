@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiri ASR in the browser</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1c1b19; --muted: #6b6860; --line: #dedbd2;
+    --accent: #0b6e5f; --accent-ink: #ffffff; --warn: #a23b1e; --soft: #eeece5;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151614; --card: #1e201d; --ink: #ecebe6; --muted: #9c9a91; --line: #33352f;
+            --accent: #4fc3ae; --accent-ink: #0d1614; --warn: #f0906f; --soft: #262824; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans Khmer", "Khmer OS Battambang", sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 28px 16px 56px; }
+  header h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); max-width: 62ch; }
+  .layout { display: grid; grid-template-columns: 300px 1fr; gap: 16px; margin-top: 22px; align-items: start; }
+  @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 12px; font-weight: 600; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 4px; }
+  label.check { display: flex; gap: 8px; align-items: center; color: var(--ink); margin-top: 12px; }
+  input[type=text], input[type=number], select, textarea {
+    width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--bg); color: var(--ink); font: inherit; }
+  textarea { min-height: 76px; resize: vertical; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hint { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+  button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line);
+           background: var(--card); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .drop:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: -4px 0 16px; }
+  .tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--muted); padding: 8px 12px; }
+  .tabs button[aria-selected=true] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+  .drop { border: 1.5px dashed var(--line); border-radius: 8px; padding: 22px 16px; text-align: center; color: var(--muted); cursor: pointer; }
+  .drop.over { border-color: var(--accent); background: var(--soft); }
+  .drop strong { color: var(--ink); }
+  audio { width: 100%; margin-top: 12px; }
+  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .transcript { min-height: 132px; max-height: 40vh; overflow-y: auto; margin-top: 16px; padding: 14px 16px; border-radius: 8px; background: var(--soft);
+                font-size: 20px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .transcript:empty::before { content: attr(data-empty); color: var(--muted); font-size: 15px; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  @media (max-width: 560px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .stat { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .stat b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; color: var(--muted); }
+  #status { margin-top: 12px; font-size: 13px; color: var(--muted); min-height: 20px; }
+  #status.error { color: var(--warn); }
+  progress { width: 100%; height: 6px; margin-top: 8px; accent-color: var(--accent); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Kiri ASR in the browser</h1>
+    <p>Khmer speech to text, decoded on this device with WebAssembly. No audio leaves the page.</p>
+  </header>
+
+  <div class="layout">
+    <section class="card" aria-label="Settings">
+      <h2>Settings</h2>
+      <label for="model">Model folder (URL)</label>
+      <input id="model" type="text" spellcheck="false">
+      <div class="row">
+        <div>
+          <label for="precision">Precision</label>
+          <select id="precision"><option value="fp32">fp32</option><option value="int8">int8 (smaller)</option></select>
+        </div>
+        <div>
+          <label for="threads">Threads</label>
+          <input id="threads" type="number" min="1" max="8" step="1" value="1">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="method">Decoding</label>
+          <select id="method">
+            <option value="greedy_search">Greedy</option>
+            <option value="modified_beam_search">Beam search</option>
+          </select>
+        </div>
+        <div>
+          <label for="penalty">Blank penalty</label>
+          <input id="penalty" type="number" min="0" max="5" step="0.1" value="0">
+        </div>
+      </div>
+      <label for="hotwords">Hotwords (one per line; needs beam search)</label>
+      <textarea id="hotwords" lang="km" spellcheck="false" placeholder="គីរី&#10;សៀមរាប :6"></textarea>
+      <div class="row">
+        <div>
+          <label for="hotscore">Hotword bonus</label>
+          <input id="hotscore" type="number" min="0" max="12" step="0.5" value="3">
+        </div>
+        <div>
+          <label for="silence">Pause (s)</label>
+          <input id="silence" type="number" min="0.3" max="5" step="0.1" value="1.2">
+        </div>
+      </div>
+      <label class="check"><input id="endpointing" type="checkbox"> Split the transcript at pauses</label>
+      <label class="check"><input id="useWorker" type="checkbox" checked> Decode in a Web Worker</label>
+      <p class="hint" id="threadsHint"></p>
+      <div class="actions"><button id="load">Load model</button></div>
+      <progress id="progress" max="1" value="0" hidden></progress>
+      <p class="hint" id="modelInfo">The model is loaded when it is first needed.</p>
+    </section>
+
+    <section class="card">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tabFile" aria-selected="true" aria-controls="panelFile">Audio file</button>
+        <button role="tab" id="tabMic" aria-selected="false" aria-controls="panelMic">Microphone</button>
+      </div>
+
+      <div id="panelFile" role="tabpanel" aria-labelledby="tabFile">
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose an audio file">
+          <strong>Drop an audio file here</strong> or click to choose one<br>
+          <span id="fileName">wav, mp3, ogg, flac, m4a: any sample rate</span>
+        </div>
+        <input id="file" type="file" accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.webm" hidden>
+        <audio id="player" controls hidden></audio>
+        <div class="actions">
+          <button id="transcribe" class="primary" disabled>Transcribe</button>
+          <button id="asMic" disabled>Play it through the microphone path</button>
+        </div>
+      </div>
+
+      <div id="panelMic" role="tabpanel" aria-labelledby="tabMic" hidden>
+        <div class="actions">
+          <button id="micStart" class="primary">Start recording</button>
+          <button id="micStop" disabled>Stop</button>
+        </div>
+        <p class="hint">The browser asks for the microphone the first time. It only works on https:// pages and on localhost.</p>
+      </div>
+
+      <div class="transcript" id="transcript" lang="km" aria-live="polite" data-empty="The transcript appears here while the audio is decoded."></div>
+      <div class="stats">
+        <div class="stat"><b id="statAudio">–</b><span>seconds of audio</span></div>
+        <div class="stat"><b id="statElapsed">–</b><span>seconds decoding</span></div>
+        <div class="stat"><b id="statRtf">–</b><span>real-time factor</span></div>
+        <div class="stat"><b id="statLoad">–</b><span>seconds to load model</span></div>
+      </div>
+      <div id="status" role="status"></div>
+    </section>
+  </div>
+</main>
+<script type="module" src="./demo.js"></script>
+</body>
+</html>

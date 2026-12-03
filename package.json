@@ -1,0 +1,50 @@
+{
+  "name": "kiri-asr-js",
+  "version": "0.1.0",
+  "description": "Kiri ASR: streaming Khmer speech recognition in the browser (onnxruntime-web, WASM)",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": ["./dist/worker.js", "./dist/browser/worker.js"],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./model": {
+      "types": "./dist/model/index.d.ts",
+      "default": "./dist/model/index.js"
+    },
+    "./worker": "./dist/worker.js",
+    "./browser": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/browser/kiri-asr.js"
+    },
+    "./browser/*": "./dist/browser/*",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "src", "demo", "README.md", "LICENSE"],
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@12.9.1",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json --noEmit",
+    "test": "vitest run",
+    "demo": "node demo/serve.mjs"
+  },
+  "dependencies": {
+    "onnxruntime-web": "1.31.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "esbuild": "0.28.2",
+    "onnxruntime-node": "1.31.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
