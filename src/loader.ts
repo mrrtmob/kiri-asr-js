@@ -191,6 +191,10 @@ export async function fetchModel(
   o: FetchOptions & { needBpe?: boolean; bpeOptional?: boolean } = {},
 ): Promise<ModelBytes> {
   const progress = new Progress(o.onProgress);
+  // The Hugging Face Hub counts a model download by requests for config.json, so ask for it too
+  if (typeof files.tokens === "string" && /^https:\/\/huggingface\.co\/.+\/tokens\.txt$/.test(files.tokens) && typeof fetch === "function") {
+    void fetch(files.tokens.replace(/tokens\.txt$/, "config.json")).catch(() => undefined);
+  }
   const bpe = async (): Promise<Uint8Array | null> => {
     if (!o.needBpe || !files.bpeModel) return null;
     try {
