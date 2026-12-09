@@ -31,6 +31,8 @@ export interface Hypothesis {
     trailing: number;
     /** Position in the hotword graph, or null without hotwords. */
     state: ContextNode | null;
+    /** The encoder frame each token was written on, counted from the stream start. */
+    frames: number[];
 }
 /** State of one audio stream: buffered features, encoder memory, hypotheses. */
 export declare class EngineStream {
@@ -45,6 +47,8 @@ export declare class EngineStream {
     inputDone: boolean;
     hyps: Map<string, Hypothesis>;
     framesDecoded: number;
+    /** Encoder frames decoded since the stream began (never reset). */
+    framesTotal: number;
     constructor(rec: Recognizer, contextGraph?: ContextGraph | null);
     /** Start a new segment. The encoder keeps its memory of the audio so far. */
     resetDecoding(): void;
@@ -119,6 +123,11 @@ export declare class Recognizer {
     /** Keep the best few hypotheses; each may add at most one token per frame. */
     private beamStep;
     getResult(s: EngineStream): string;
+    /**
+     * The tokens of the current segment with the time each was written, in seconds from the
+     * start of the stream. Joined, the tokens give getResult() ("▁" is a space).
+     */
+    getTokens(s: EngineStream): [string, number][];
     /** A pause long enough to end the segment, or a segment that has run too long. */
     isEndpoint(s: EngineStream): boolean;
     reset(s: EngineStream): void;

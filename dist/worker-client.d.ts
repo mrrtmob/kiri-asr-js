@@ -5,6 +5,7 @@
 import { type AudioInput } from "./audio.js";
 import type { DownloadProgress } from "./loader.js";
 import type { Result, Segment, StreamOptions, TranscribeOptions } from "./recognizer.js";
+import type { Word } from "./words.js";
 import type { Reply, Request, WorkerLoadOptions } from "./worker-protocol.js";
 export interface KiriASRWorkerOptions extends WorkerLoadOptions {
     /**
@@ -33,11 +34,17 @@ export declare class WorkerStream {
     feed(samples: AudioInput, sampleRate?: number): Promise<string>;
     /** Signal end of audio and resolve to the final transcript. */
     finish(): Promise<string>;
-    /** Drops a stream that will not be finished. */
+    /** Drops the stream in the worker: one that will not be finished, or a finished one whose words are no longer needed. */
     close(): Promise<void>;
+    /**
+     * Every word so far with its start and end time in seconds. Also works after finish(),
+     * for the last few streams that were finished (the worker keeps 8).
+     */
+    words(): Promise<Word[]>;
     /** The values below are those of the last feed() or finish() that resolved. */
     get text(): string;
     get partial(): string;
+    /** `tokens` of a segment are filled in once the stream is finished. */
     get segments(): Segment[];
     get duration(): number;
     get isFinished(): boolean;

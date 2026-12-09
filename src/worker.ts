@@ -14,6 +14,9 @@ interface WorkerScope {
 const scope = globalThis as unknown as WorkerScope;
 let asr: KiriASR | null = null;
 const streams = new Map<number, Stream>();
+/** The last few finished streams, kept so their word timestamps can still be asked for. */
+const finished = new Map<number, Stream>();
+const KEEP_FINISHED = 8;
 let nextStream = 1;
 
 function need(): KiriASR {
@@ -27,8 +30,10 @@ function streamOf(id: number): Stream {
   return s;
 }
 
+// tokens are sent once, with the finished stream: sending them after every piece of audio would be slow
 const stateOf = (s: Stream): StreamState => ({
-  text: s.text, partial: s.partial, segments: s.segments, duration: s.duration, finished: s.isFinished,
+  text: s.text, partial: s.partial, duration: s.duration, finished: s.isFinished,
+  segments: s.isFinished ? s.segments : s.segments.map((seg) => ({ ...seg, tokens: [] })),
 });
 
 async function handle(m: Request): Promise<unknown> {
@@ -36,6 +41,7 @@ async function handle(m: Request): Promise<unknown> {
     case "load": {
       if (asr) await asr.release();
       streams.clear();
+      finished.clear();
       asr = null;
       const options = m.progress
         ? { ...m.options, onProgress: (progress: DownloadProgress) => scope.postMessage({ id: m.id, event: "progress", progress }) }
@@ -62,19 +68,29 @@ async function handle(m: Request): Promise<unknown> {
       const s = streamOf(m.stream);
       await s.finish();
       streams.delete(m.stream);
+      finished.set(m.stream, s);
+      if (finished.size > KEEP_FINISHED) finished.delete(finished.keys().next().value as number);
       return stateOf(s);
     }
     case "closeStream":
       streams.delete(m.stream);
+      finished.delete(m.stream);
       return null;
+    case "words": {
+      const s = streams.get(m.stream) ?? finished.get(m.stream);
+      if (!s) throw new Error("This stream is no longer kept in the worker; its word timestamps are gone");
+      return s.words();
+    }
     case "transcribe":
       return need().transcribe(m.samples, {
         sampleRate: m.sampleRate,
         chunkSeconds: m.chunkSeconds,
+        words: m.words,
         onPartial: m.partials ? (text: string) => scope.postMessage({ id: m.id, event: "partial", text }) : undefined,
       });
     case "release":
       streams.clear();
+      finished.clear();
       if (asr) await asr.release();
       asr = null;
       return null;

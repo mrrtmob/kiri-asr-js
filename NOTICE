@@ -1,0 +1,12 @@
+Kiri ASR
+Copyright KiriTTS
+
+This product includes data derived from khmer-nltk
+(https://github.com/VietHoang1512/khmer-nltk), Copyright Phan Viet Hoang, licensed under the
+Apache License, Version 2.0.
+
+  src/khmer_words.json.gz (copied to dist/ when the package is built) holds the weights of khmer-nltk's Khmer word
+  segmentation model (sklearn_crf_ner_10000, a conditional random field), converted to JSON
+  with one number per feature and rounded to four decimals. The cluster and feature rules in
+  src/khmer-words.ts follow khmer-nltk's, which in turn follow Phylypo Tum's
+  "Khmer word segmentation using CRF" (https://github.com/phylypo/segmentation-crf-khmer).

@@ -10,5 +10,9 @@ export type { MicrophoneOptions, MicrophoneSession, CaptureOptions, Capture, Fee
 export { DEFAULT_MODEL_URL, DownloadError, fetchModel, modelFileNames, resolveModelFiles } from "./loader.js";
 export type { DownloadProgress, FetchOptions, ModelBytes, ModelFiles, ModelFileName, ModelSource, Precision } from "./loader.js";
 export { normalizeText, cer } from "./text.js";
+export { buildWords, MAX_TOKEN_SECONDS } from "./words.js";
+export type { Word, Token } from "./words.js";
+export { loadKhmerWords, parseKhmerWords, splitWordsWith, clusters, DEFAULT_KHMER_WORDS_URL } from "./khmer-words.js";
+export type { KhmerWordModel, KhmerWordsSource, WordSplitter } from "./khmer-words.js";
 export * from "./model/index.js";
 //# sourceMappingURL=index.d.ts.map

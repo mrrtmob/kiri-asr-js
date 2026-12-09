@@ -168,6 +168,37 @@ Hotwords are normalised the way training text was (lower-cased, punctuation remo
 need `modified_beam_search`. `hotwords` may also be one string with an entry per line, with
 `#` starting a comment: the contents of a Python hotwords file.
 
+### Word timestamps
+
+```js
+const result = await asr.transcribe(file, { words: true });
+for (const w of result.words) console.log(w.start, w.end, w.text);
+// 0.64 1.12 ទូរទស្សន៍
+// 1.12 1.6  រាយការណ៍
+// 1.6  1.72 ថា
+
+const words = await stream.words();               // a live stream, at any time
+const later = await asr.wordsOf(result.segments); // or afterwards, from the segments of a result
+```
+
+Khmer is written without spaces between words, so a word splitter decides where each word
+ends. One is built in; it is the same code and data as the Python package's, so both give
+the same words. Its data file, `khmer_words.json.gz` (1.3 MB), is fetched the first time
+words are asked for, from the folder the library's script is in; `khmerWords` sets another
+URL. You can call the splitter yourself:
+
+```js
+import { loadKhmerWords } from "kiri-asr-js";
+
+const split = await loadKhmerWords();
+split("សួស្តីខ្ញុំឈ្មោះគីរី");                     // ["សួស្តី", "ខ្ញុំ", "ឈ្មោះ", "គីរី"]
+```
+
+Times are estimates in 40 ms steps, good for subtitles and for highlighting words as they
+are spoken. `segment.tokens` has the raw data: every piece of text with the second the
+model wrote it. The splitter's weights come from
+[khmer-nltk](https://github.com/VietHoang1512/khmer-nltk); see [NOTICE](NOTICE).
+
 ### Text helpers
 
 ```js
@@ -191,6 +222,8 @@ cer(reference, hypothesis);            // character error rate in percent, space
 | `hotwordsScore` | `3` | bonus for a complete hotword: 3 gentle, 6 firm |
 | `endpointing` | `false` | split the transcript into timed segments at pauses |
 | `endpointSilence` | `1.2` | seconds of silence that end a segment |
+| `wordSplitter` | built in | for word timestamps: a function from Khmer text to a list of words; `false` for none (`KiriASRWorker` takes only `false`) |
+| `khmerWords` | next to the script | URL or bytes of `khmer_words.json.gz`, the built-in splitter's data |
 | `numThreads` | `1` | threads for the neural network; see [Threads](#threads) |
 | `onProgress` | none | called while the model downloads: `{ file, url, loaded, total, loadedAll, totalAll }` |
 | `fetchOptions` | none | passed to `fetch()` for the model files (headers, credentials) |
@@ -237,6 +270,9 @@ onnxruntime-web also needs its own `ort-wasm-simd-threaded.wasm` (14.5 MB). The 
 build looks for it next to `kiri-asr.js` / `worker.js`, which is where `pnpm build` puts it.
 With a bundler, either let the bundler copy it or set `wasmPaths` to a folder that has it.
 
+Word timestamps need `khmer_words.json.gz` (1.3 MB) in the same way: `pnpm build` puts it
+next to the scripts, and `khmerWords` points somewhere else.
+
 ## Browser support
 
 - Needs WebAssembly with SIMD, ES2022 and (for `KiriASRWorker`) module workers. By the
@@ -278,6 +314,8 @@ with 4 threads at about the speed of 1 (real-time factor 0.083 against 0.089).
 | 44.1 kHz and 8 kHz input, partial transcripts step by step, int16 and stereo input, endpointing segments and their times | identical |
 | Hotwords: token ids, context graph bonuses, 16 decodes, per-stream lists | identical |
 | Text normalisation and CER | identical |
+| Khmer word splitter, 405 texts | identical words |
+| Word timestamps, greedy and beam, 4 clips and a live stream with a pause | same tokens and token times, same words; word times within 0.01 s (rounding) |
 | Final text, int8 | 18 of 20 (greedy) and 19 of 20 (beam, blank penalty 1.0) identical; the others differ by 1 to 4 % of their characters |
 
 The int8 difference comes from onnxruntime, not from the port. The quantised encoder rounds
@@ -342,6 +380,8 @@ model files, and a `POST /api/transcribe` endpoint that runs the same library on
 | `src/model/protobuf.ts`, `src/model/onnx-meta.ts` | read `bpe.model` and the ONNX metadata without a protobuf library |
 | `src/model/index.ts` | everything the folder exports, also importable on its own as `kiri-asr-js/model` |
 | `src/text.ts` | text normalisation and CER |
+| `src/khmer-words.ts`, `src/khmer_words.json.gz` | the Khmer word splitter and its data |
+| `src/words.ts` | word timestamps from token times |
 | `src/loader.ts` | finds and downloads the model files |
 | `src/recognizer.ts` | the public API: `KiriASR`, `Stream` |
 | `src/audio.ts`, `src/microphone.ts` | browser audio: file decoding, microphone capture |
@@ -349,4 +389,5 @@ model files, and a `POST /api/transcribe` endpoint that runs the same library on
 
 ## Licence
 
-Apache-2.0, like the Python package.
+Apache-2.0, like the Python package. The Khmer word splitter's data comes from khmer-nltk
+(Apache-2.0); see [NOTICE](NOTICE).

@@ -31,7 +31,9 @@ await build({
 const ort = join(root, "node_modules", "onnxruntime-web", "dist");
 mkdirSync(out, { recursive: true });
 for (const f of ["ort-wasm-simd-threaded.wasm", "ort-wasm-simd-threaded.mjs"]) copyFileSync(join(ort, f), join(out, f));
+// the Khmer word splitter fetches its data from the folder its script is in
+for (const to of [join(root, "dist"), out]) copyFileSync(join(root, "src", "khmer_words.json.gz"), join(to, "khmer_words.json.gz"));
 
-for (const f of ["kiri-asr.js", "worker.js", "ort-wasm-simd-threaded.wasm", "ort-wasm-simd-threaded.mjs"]) {
+for (const f of ["kiri-asr.js", "worker.js", "khmer_words.json.gz", "ort-wasm-simd-threaded.wasm", "ort-wasm-simd-threaded.mjs"]) {
   console.log(`dist/browser/${f}`.padEnd(46), `${(statSync(join(out, f)).size / 1024).toFixed(1)} kB`);
 }

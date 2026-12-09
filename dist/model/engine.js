@@ -51,6 +51,8 @@ export class EngineStream {
     inputDone = false;
     hyps = new Map();
     framesDecoded = 0;
+    /** Encoder frames decoded since the stream began (never reset). */
+    framesTotal = 0;
     constructor(rec, contextGraph) {
         this.rec = rec;
         this.contextGraph = contextGraph === undefined ? rec.contextGraph : contextGraph;
@@ -63,7 +65,7 @@ export class EngineStream {
         const ctx = new Array(this.rec.contextSize - 1).fill(-1);
         ctx.push(BLANK);
         const graph = this.contextGraph;
-        this.hyps = new Map([[ctx.join(","), { tokens: ctx, logProb: 0.0, trailing: 0, state: graph ? graph.root : null }]]);
+        this.hyps = new Map([[ctx.join(","), { tokens: ctx, logProb: 0.0, trailing: 0, state: graph ? graph.root : null, frames: [] }]]);
         this.framesDecoded = 0;
     }
     acceptWaveform(sampleRate, samples) {
@@ -266,6 +268,7 @@ export class Recognizer {
             else
                 await this.beamStep(s, frame);
             s.framesDecoded += 1;
+            s.framesTotal += 1;
         }
     }
     async greedyStep(s, frame) {
@@ -278,11 +281,11 @@ export class Recognizer {
             if (logits[i] > logits[y])
                 y = i;
         if (y === BLANK) {
-            s.hyps = new Map([[key, { tokens: hyp.tokens, logProb: hyp.logProb, trailing: hyp.trailing + 1, state: null }]]);
+            s.hyps = new Map([[key, { tokens: hyp.tokens, logProb: hyp.logProb, trailing: hyp.trailing + 1, state: null, frames: hyp.frames }]]);
         }
         else {
             const tokens = [...hyp.tokens, y];
-            s.hyps = new Map([[tokens.join(","), { tokens, logProb: hyp.logProb, trailing: 0, state: null }]]);
+            s.hyps = new Map([[tokens.join(","), { tokens, logProb: hyp.logProb, trailing: 0, state: null, frames: [...hyp.frames, s.framesTotal] }]]);
         }
     }
     /** Keep the best few hypotheses; each may add at most one token per frame. */
@@ -333,6 +336,7 @@ export class Recognizer {
             let state = hyp.state;
             let tokens;
             let trailing;
+            let frames = hyp.frames;
             if (y === BLANK) {
                 tokens = hyp.tokens;
                 trailing = hyp.trailing + 1;
@@ -340,6 +344,7 @@ export class Recognizer {
             else {
                 tokens = [...hyp.tokens, y];
                 trailing = 0;
+                frames = [...hyp.frames, s.framesTotal];
                 if (graph !== null) {
                     const [bonus, to] = graph.step(state, y);
                     lp += bonus;
@@ -349,15 +354,28 @@ export class Recognizer {
             const key = tokens.join(",");
             const old = next.get(key);
             if (old === undefined)
-                next.set(key, { tokens, logProb: lp, trailing, state });
-            else
-                next.set(key, { tokens, logProb: logAddExp(old.logProb, lp), trailing: Math.min(old.trailing, trailing), state });
+                next.set(key, { tokens, logProb: lp, trailing, state, frames });
+            else {
+                // the same text reached two ways: add the probabilities, keep the likelier timing
+                next.set(key, {
+                    tokens, logProb: logAddExp(old.logProb, lp), trailing: Math.min(old.trailing, trailing), state,
+                    frames: lp > old.logProb ? frames : old.frames,
+                });
+            }
         }
         s.hyps = next;
     }
     getResult(s) {
         const toks = s.best().tokens.slice(this.contextSize);
         return strip(toks.map((t) => this.tokens[t] ?? "").join("").replace(/▁/g, " "));
+    }
+    /**
+     * The tokens of the current segment with the time each was written, in seconds from the
+     * start of the stream. Joined, the tokens give getResult() ("▁" is a space).
+     */
+    getTokens(s) {
+        const best = s.best();
+        return best.tokens.slice(this.contextSize).map((t, i) => [this.tokens[t] ?? "", best.frames[i] * FRAME_SECONDS]);
     }
     /** A pause long enough to end the segment, or a segment that has run too long. */
     isEndpoint(s) {

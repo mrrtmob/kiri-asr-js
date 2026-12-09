@@ -5,6 +5,7 @@
 import { decodeAudio, toMonoFloat32, type AudioInput } from "./audio.js";
 import type { DownloadProgress, ModelFiles, ModelSource } from "./loader.js";
 import type { Result, Segment, StreamOptions, TranscribeOptions } from "./recognizer.js";
+import type { Word } from "./words.js";
 import type { LoadedInfo, Reply, Request, StreamState, WorkerLoadOptions } from "./worker-protocol.js";
 
 export interface KiriASRWorkerOptions extends WorkerLoadOptions {
@@ -61,9 +62,17 @@ export class WorkerStream {
     return this.state.text;
   }
 
-  /** Drops a stream that will not be finished. */
+  /** Drops the stream in the worker: one that will not be finished, or a finished one whose words are no longer needed. */
   async close(): Promise<void> {
-    if (!this.state.finished) await this.owner.call({ op: "closeStream", stream: this.id });
+    await this.owner.call({ op: "closeStream", stream: this.id });
+  }
+
+  /**
+   * Every word so far with its start and end time in seconds. Also works after finish(),
+   * for the last few streams that were finished (the worker keeps 8).
+   */
+  async words(): Promise<Word[]> {
+    return (await this.owner.call({ op: "words", stream: this.id })) as Word[];
   }
 
   /** The values below are those of the last feed() or finish() that resolved. */
@@ -73,6 +82,7 @@ export class WorkerStream {
   get partial(): string {
     return this.state.partial;
   }
+  /** `tokens` of a segment are filled in once the stream is finished. */
   get segments(): Segment[] {
     return this.state.segments;
   }
@@ -140,6 +150,7 @@ export class KiriASRWorker {
       for (const key of Object.keys(files)) files[key] = absolute(files[key]);
       load.model = files as unknown as ModelFiles;
     }
+    if (typeof load.khmerWords === "string" || load.khmerWords instanceof URL) load.khmerWords = absolute(String(load.khmerWords));
     if (typeof load.wasmPaths === "string") load.wasmPaths = absolute(load.wasmPaths);
     else if (load.wasmPaths) {
       const { wasm, mjs } = load.wasmPaths;
@@ -211,7 +222,7 @@ export class KiriASRWorker {
     }
     const onPartial = options.onPartial;
     return (await this.call(
-      { op: "transcribe", samples, sampleRate, chunkSeconds: options.chunkSeconds, partials: Boolean(onPartial) },
+      { op: "transcribe", samples, sampleRate, chunkSeconds: options.chunkSeconds, partials: Boolean(onPartial), words: Boolean(options.words) },
       (r) => {
         if ("event" in r && r.event === "partial") onPartial?.(r.text);
       },

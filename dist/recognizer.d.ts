@@ -2,11 +2,15 @@ import { type AudioInput } from "./audio.js";
 import { Recognizer, type DecodingMethod, type OrtRuntime } from "./model/engine.js";
 import { type ContextGraph } from "./model/hotwords.js";
 import { type DownloadProgress, type ModelFiles, type Precision } from "./loader.js";
+import { type KhmerWordsSource, type WordSplitter } from "./khmer-words.js";
+import { type Token, type Word } from "./words.js";
 /** One endpoint-delimited stretch of speech (times in seconds from stream start). */
 export interface Segment {
     start: number;
     end: number;
     text: string;
+    /** Each piece of text with the second the model wrote it. Word timestamps are built from these. */
+    tokens: Token[];
 }
 export interface Result {
     text: string;
@@ -17,6 +21,8 @@ export interface Result {
     segments: Segment[];
     /** Real-time factor: processing time / audio duration. */
     rtf: number;
+    /** Every word with its start and end time in seconds. Only with `transcribe(audio, { words: true })`. */
+    words?: Word[];
 }
 /** Hotwords as a list, or as text with one hotword per line (`phrase :6` sets its own strength). */
 export type Hotwords = Iterable<string> | string;
@@ -46,6 +52,17 @@ export interface KiriASROptions {
     hotwordsScore?: number;
     /** Makes the model less eager to output "nothing" on a frame, so it drops fewer characters. 0 = off. */
     blankPenalty?: number;
+    /**
+     * For word timestamps: a function that splits Khmer text without spaces into a list of words.
+     * Left out: the built-in splitter, whose data file (1.4 MB) is fetched the first time words
+     * are asked for. `false`: none, so Khmer is split only at the spaces the model writes.
+     */
+    wordSplitter?: WordSplitter | false | null;
+    /**
+     * Where the built-in splitter's data is: a URL, or the bytes of khmer_words.json.gz.
+     * Left out: the file that ships with this package, next to the script.
+     */
+    khmerWords?: KhmerWordsSource;
     /** Called while the model files download. */
     onProgress?: (p: DownloadProgress) => void;
     /** Passed to fetch() for the model files, e.g. headers for a private host. */
@@ -75,6 +92,8 @@ export interface TranscribeOptions {
     chunkSeconds?: number;
     /** Called with the transcript so far each time it changes. */
     onPartial?: (text: string) => void;
+    /** Also return every word with its start and end time (`result.words`). */
+    words?: boolean;
 }
 /** A live recognition stream. Feed audio as it arrives, read `text` any time. */
 export declare class Stream {
@@ -105,6 +124,11 @@ export declare class Stream {
     get partial(): string;
     /** Segments closed so far (only grows when endpointing is on, or after finish()). */
     get segments(): Segment[];
+    /**
+     * Every word so far with its start and end time in seconds (estimates, in 40 ms steps).
+     * The words of the segment still being spoken can change as more audio arrives.
+     */
+    words(): Promise<Word[]>;
     get text(): string;
     /** Seconds of audio received. */
     get duration(): number;
@@ -133,7 +157,13 @@ export declare class KiriASR {
     /** Those of them with characters the model cannot write. */
     readonly skippedHotwords: string[];
     private tokenizer;
+    private readonly splitterOption;
+    private readonly khmerWords;
     private constructor();
+    /** The Khmer word splitter used for word timestamps (loads the built-in one on first use), or null for none. */
+    wordSplitter(): Promise<WordSplitter | null>;
+    /** The words of segments (from a Result or a Stream) with their start and end times. */
+    wordsOf(segments: readonly Segment[]): Promise<Word[]>;
     /** Downloads the model files and creates the recogniser. */
     static load(options?: KiriASROptions): Promise<KiriASR>;
     private defaultGraph;

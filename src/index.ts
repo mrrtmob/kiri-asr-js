@@ -16,5 +16,10 @@ export type { DownloadProgress, FetchOptions, ModelBytes, ModelFiles, ModelFileN
 
 export { normalizeText, cer } from "./text.js";
 
+export { buildWords, MAX_TOKEN_SECONDS } from "./words.js";
+export type { Word, Token } from "./words.js";
+export { loadKhmerWords, parseKhmerWords, splitWordsWith, clusters, DEFAULT_KHMER_WORDS_URL } from "./khmer-words.js";
+export type { KhmerWordModel, KhmerWordsSource, WordSplitter } from "./khmer-words.js";
+
 // the engine and its parts, for those who want to build something else on them
 export * from "./model/index.js";

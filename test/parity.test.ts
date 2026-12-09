@@ -69,7 +69,7 @@ describe.skipIf(!HAS_MODEL)("streaming behaviour is the same as Python's", () =>
     if (final !== last) texts.push(final);
     expect(texts).toEqual(fx.texts);
     expect(stream.partial).toBe("");
-    expect(stream.segments).toEqual([{ start: 0, end: stream.duration, text: final }]);
+    expect(stream.segments.map(({ start, end, text }) => ({ start, end, text }))).toEqual([{ start: 0, end: stream.duration, text: final }]);
     await expect(stream.feed(samples.subarray(0, 100), sampleRate)).rejects.toThrow(/finished/);
 
     // streamFile() and transcribe({ onPartial }) report the same steps
@@ -121,7 +121,7 @@ describe.skipIf(!HAS_MODEL)("streaming behaviour is the same as Python's", () =>
       await asr.release();
       expect(result.text).toBe(fx.text);
       expect(result.duration).toBe(fx.duration);
-      expect(result.segments).toEqual(fx.segments);
+      expect(result.segments.map(({ start, end, text }) => ({ start, end, text }))).toEqual(fx.segments);
     });
   }
 });

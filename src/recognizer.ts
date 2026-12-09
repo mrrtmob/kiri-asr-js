@@ -6,6 +6,8 @@ import { SAMPLE_RATE } from "./model/features.js";
 import { buildGraph, parseHotwords, Tokenizer, type ContextGraph } from "./model/hotwords.js";
 import { fetchModel, resolveModelFiles, type DownloadProgress, type ModelFiles, type Precision } from "./loader.js";
 import { normalizeText, strip } from "./text.js";
+import { loadKhmerWords, type KhmerWordsSource, type WordSplitter } from "./khmer-words.js";
+import { buildWords, type Token, type Word } from "./words.js";
 
 /** How long onnxruntime-web may take to start when more than one thread is asked for. */
 const THREAD_START_TIMEOUT_MS = 20000;
@@ -17,6 +19,8 @@ export interface Segment {
   start: number;
   end: number;
   text: string;
+  /** Each piece of text with the second the model wrote it. Word timestamps are built from these. */
+  tokens: Token[];
 }
 
 export interface Result {
@@ -28,6 +32,8 @@ export interface Result {
   segments: Segment[];
   /** Real-time factor: processing time / audio duration. */
   rtf: number;
+  /** Every word with its start and end time in seconds. Only with `transcribe(audio, { words: true })`. */
+  words?: Word[];
 }
 
 /** Hotwords as a list, or as text with one hotword per line (`phrase :6` sets its own strength). */
@@ -59,6 +65,17 @@ export interface KiriASROptions {
   hotwordsScore?: number;
   /** Makes the model less eager to output "nothing" on a frame, so it drops fewer characters. 0 = off. */
   blankPenalty?: number;
+  /**
+   * For word timestamps: a function that splits Khmer text without spaces into a list of words.
+   * Left out: the built-in splitter, whose data file (1.4 MB) is fetched the first time words
+   * are asked for. `false`: none, so Khmer is split only at the spaces the model writes.
+   */
+  wordSplitter?: WordSplitter | false | null;
+  /**
+   * Where the built-in splitter's data is: a URL, or the bytes of khmer_words.json.gz.
+   * Left out: the file that ships with this package, next to the script.
+   */
+  khmerWords?: KhmerWordsSource;
   /** Called while the model files download. */
   onProgress?: (p: DownloadProgress) => void;
   /** Passed to fetch() for the model files, e.g. headers for a private host. */
@@ -87,6 +104,8 @@ export interface TranscribeOptions {
   chunkSeconds?: number;
   /** Called with the transcript so far each time it changes. */
   onPartial?: (text: string) => void;
+  /** Also return every word with its start and end time (`result.words`). */
+  words?: boolean;
 }
 
 function hotwordLines(hotwords: Hotwords | null | undefined): string[] {
@@ -155,7 +174,7 @@ export class Stream {
 
   private closeSegment(): void {
     const text = strip(this.rec.getResult(this.stream));
-    if (text) this.closed.push({ start: this.segStart, end: this.fed, text });
+    if (text) this.closed.push({ start: this.segStart, end: this.fed, text, tokens: this.rec.getTokens(this.stream) });
     this.rec.reset(this.stream);
     this.segStart = this.fed;
   }
@@ -168,6 +187,16 @@ export class Stream {
   /** Segments closed so far (only grows when endpointing is on, or after finish()). */
   get segments(): Segment[] {
     return this.closed.map((s) => ({ ...s }));
+  }
+  /**
+   * Every word so far with its start and end time in seconds (estimates, in 40 ms steps).
+   * The words of the segment still being spoken can change as more audio arrives.
+   */
+  async words(): Promise<Word[]> {
+    const split = await this.asr.wordSplitter();
+    const words = this.closed.flatMap((s) => buildWords(s.tokens, s.start, s.end, split));
+    if (!this.finished) words.push(...buildWords(this.rec.getTokens(this.stream), this.segStart, this.fed, split));
+    return words;
   }
 
   get text(): string {
@@ -195,7 +224,7 @@ export class Stream {
         this.stream.inputFinished();
         while (this.rec.isReady(this.stream)) await this.rec.decodeStream(this.stream);
         const text = strip(this.rec.getResult(this.stream));
-        if (text) this.closed.push({ start: this.segStart, end: this.fed, text });
+        if (text) this.closed.push({ start: this.segStart, end: this.fed, text, tokens: this.rec.getTokens(this.stream) });
         this.finished = true;
       }
       return this.text;
@@ -221,6 +250,8 @@ export class KiriASR {
   /** Those of them with characters the model cannot write. */
   readonly skippedHotwords: string[];
   private tokenizer: Tokenizer | null = null;
+  private readonly splitterOption: WordSplitter | false | null;
+  private readonly khmerWords: KhmerWordsSource | undefined;
 
   private constructor(
     /** The engine underneath. */
@@ -235,6 +266,18 @@ export class KiriASR {
     this.hotwordsScore = o.hotwordsScore ?? 3.0;
     this.hotwords = hotwords;
     this.skippedHotwords = skipped;
+    this.splitterOption = o.wordSplitter ?? null;
+    this.khmerWords = o.khmerWords;
+  }
+  /** The Khmer word splitter used for word timestamps (loads the built-in one on first use), or null for none. */
+  async wordSplitter(): Promise<WordSplitter | null> {
+    if (this.splitterOption === false) return null;
+    return this.splitterOption ?? loadKhmerWords(this.khmerWords);
+  }
+  /** The words of segments (from a Result or a Stream) with their start and end times. */
+  async wordsOf(segments: readonly Segment[]): Promise<Word[]> {
+    const split = await this.wordSplitter();
+    return segments.flatMap((s) => buildWords(s.tokens, s.start, s.end, split));
   }
 
   /** Downloads the model files and creates the recogniser. */
@@ -339,7 +382,9 @@ export class KiriASR {
     if (options.onPartial && text !== last) options.onPartial(text);
     const duration = samples.length / sr;
     const elapsed = (performance.now() - t0) / 1000;
-    return { text, duration, elapsed, segments: stream.segments, rtf: duration > 0 ? elapsed / duration : NaN };
+    const result: Result = { text, duration, elapsed, segments: stream.segments, rtf: duration > 0 ? elapsed / duration : NaN };
+    if (options.words) result.words = await stream.words();
+    return result;
   }
 
   /**

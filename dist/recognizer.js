@@ -6,6 +6,8 @@ import { SAMPLE_RATE } from "./model/features.js";
 import { buildGraph, parseHotwords, Tokenizer } from "./model/hotwords.js";
 import { fetchModel, resolveModelFiles } from "./loader.js";
 import { normalizeText, strip } from "./text.js";
+import { loadKhmerWords } from "./khmer-words.js";
+import { buildWords } from "./words.js";
 /** How long onnxruntime-web may take to start when more than one thread is asked for. */
 const THREAD_START_TIMEOUT_MS = 20000;
 /** Silence appended at the end so the last chunk is decoded. */
@@ -78,7 +80,7 @@ export class Stream {
     closeSegment() {
         const text = strip(this.rec.getResult(this.stream));
         if (text)
-            this.closed.push({ start: this.segStart, end: this.fed, text });
+            this.closed.push({ start: this.segStart, end: this.fed, text, tokens: this.rec.getTokens(this.stream) });
         this.rec.reset(this.stream);
         this.segStart = this.fed;
     }
@@ -89,6 +91,17 @@ export class Stream {
     /** Segments closed so far (only grows when endpointing is on, or after finish()). */
     get segments() {
         return this.closed.map((s) => ({ ...s }));
+    }
+    /**
+     * Every word so far with its start and end time in seconds (estimates, in 40 ms steps).
+     * The words of the segment still being spoken can change as more audio arrives.
+     */
+    async words() {
+        const split = await this.asr.wordSplitter();
+        const words = this.closed.flatMap((s) => buildWords(s.tokens, s.start, s.end, split));
+        if (!this.finished)
+            words.push(...buildWords(this.rec.getTokens(this.stream), this.segStart, this.fed, split));
+        return words;
     }
     get text() {
         const parts = this.closed.map((s) => s.text);
@@ -115,7 +128,7 @@ export class Stream {
                     await this.rec.decodeStream(this.stream);
                 const text = strip(this.rec.getResult(this.stream));
                 if (text)
-                    this.closed.push({ start: this.segStart, end: this.fed, text });
+                    this.closed.push({ start: this.segStart, end: this.fed, text, tokens: this.rec.getTokens(this.stream) });
                 this.finished = true;
             }
             return this.text;
@@ -142,6 +155,8 @@ export class KiriASR {
     /** Those of them with characters the model cannot write. */
     skippedHotwords;
     tokenizer = null;
+    splitterOption;
+    khmerWords;
     constructor(
     /** The engine underneath. */
     recognizer, o, bpeModel, hotwords, skipped) {
@@ -152,6 +167,19 @@ export class KiriASR {
         this.hotwordsScore = o.hotwordsScore ?? 3.0;
         this.hotwords = hotwords;
         this.skippedHotwords = skipped;
+        this.splitterOption = o.wordSplitter ?? null;
+        this.khmerWords = o.khmerWords;
+    }
+    /** The Khmer word splitter used for word timestamps (loads the built-in one on first use), or null for none. */
+    async wordSplitter() {
+        if (this.splitterOption === false)
+            return null;
+        return this.splitterOption ?? loadKhmerWords(this.khmerWords);
+    }
+    /** The words of segments (from a Result or a Stream) with their start and end times. */
+    async wordsOf(segments) {
+        const split = await this.wordSplitter();
+        return segments.flatMap((s) => buildWords(s.tokens, s.start, s.end, split));
     }
     /** Downloads the model files and creates the recogniser. */
     static async load(options = {}) {
@@ -256,7 +284,10 @@ export class KiriASR {
             options.onPartial(text);
         const duration = samples.length / sr;
         const elapsed = (performance.now() - t0) / 1000;
-        return { text, duration, elapsed, segments: stream.segments, rtf: duration > 0 ? elapsed / duration : NaN };
+        const result = { text, duration, elapsed, segments: stream.segments, rtf: duration > 0 ? elapsed / duration : NaN };
+        if (options.words)
+            result.words = await stream.words();
+        return result;
     }
     /**
      * Feed audio in small pieces, as a microphone would, yielding the transcript each

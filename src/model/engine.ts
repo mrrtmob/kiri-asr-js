@@ -64,6 +64,8 @@ export interface Hypothesis {
   trailing: number;
   /** Position in the hotword graph, or null without hotwords. */
   state: ContextNode | null;
+  /** The encoder frame each token was written on, counted from the stream start. */
+  frames: number[];
 }
 
 /** State of one audio stream: buffered features, encoder memory, hypotheses. */
@@ -78,6 +80,8 @@ export class EngineStream {
   inputDone = false;
   hyps = new Map<string, Hypothesis>();
   framesDecoded = 0;
+  /** Encoder frames decoded since the stream began (never reset). */
+  framesTotal = 0;
 
   constructor(private readonly rec: Recognizer, contextGraph?: ContextGraph | null) {
     this.contextGraph = contextGraph === undefined ? rec.contextGraph : contextGraph;
@@ -91,7 +95,7 @@ export class EngineStream {
     const ctx: number[] = new Array<number>(this.rec.contextSize - 1).fill(-1);
     ctx.push(BLANK);
     const graph = this.contextGraph;
-    this.hyps = new Map([[ctx.join(","), { tokens: ctx, logProb: 0.0, trailing: 0, state: graph ? graph.root : null }]]);
+    this.hyps = new Map([[ctx.join(","), { tokens: ctx, logProb: 0.0, trailing: 0, state: graph ? graph.root : null, frames: [] }]]);
     this.framesDecoded = 0;
   }
 
@@ -322,6 +326,7 @@ export class Recognizer {
       if (greedy) await this.greedyStep(s, frame);
       else await this.beamStep(s, frame);
       s.framesDecoded += 1;
+      s.framesTotal += 1;
     }
   }
 
@@ -332,10 +337,10 @@ export class Recognizer {
     let y = 0;
     for (let i = 1; i < logits.length; i++) if (logits[i]! > logits[y]!) y = i;
     if (y === BLANK) {
-      s.hyps = new Map([[key, { tokens: hyp.tokens, logProb: hyp.logProb, trailing: hyp.trailing + 1, state: null }]]);
+      s.hyps = new Map([[key, { tokens: hyp.tokens, logProb: hyp.logProb, trailing: hyp.trailing + 1, state: null, frames: hyp.frames }]]);
     } else {
       const tokens = [...hyp.tokens, y];
-      s.hyps = new Map([[tokens.join(","), { tokens, logProb: hyp.logProb, trailing: 0, state: null }]]);
+      s.hyps = new Map([[tokens.join(","), { tokens, logProb: hyp.logProb, trailing: 0, state: null, frames: [...hyp.frames, s.framesTotal] }]]);
     }
   }
 
@@ -378,12 +383,14 @@ export class Recognizer {
       let state = hyp.state;
       let tokens: number[];
       let trailing: number;
+      let frames = hyp.frames;
       if (y === BLANK) {
         tokens = hyp.tokens;
         trailing = hyp.trailing + 1;
       } else {
         tokens = [...hyp.tokens, y];
         trailing = 0;
+        frames = [...hyp.frames, s.framesTotal];
         if (graph !== null) {
           const [bonus, to] = graph.step(state!, y);
           lp += bonus;
@@ -392,8 +399,14 @@ export class Recognizer {
       }
       const key = tokens.join(",");
       const old = next.get(key);
-      if (old === undefined) next.set(key, { tokens, logProb: lp, trailing, state });
-      else next.set(key, { tokens, logProb: logAddExp(old.logProb, lp), trailing: Math.min(old.trailing, trailing), state });
+      if (old === undefined) next.set(key, { tokens, logProb: lp, trailing, state, frames });
+      else {
+        // the same text reached two ways: add the probabilities, keep the likelier timing
+        next.set(key, {
+          tokens, logProb: logAddExp(old.logProb, lp), trailing: Math.min(old.trailing, trailing), state,
+          frames: lp > old.logProb ? frames : old.frames,
+        });
+      }
     }
     s.hyps = next;
   }
@@ -401,6 +414,15 @@ export class Recognizer {
   getResult(s: EngineStream): string {
     const toks = s.best().tokens.slice(this.contextSize);
     return strip(toks.map((t) => this.tokens[t] ?? "").join("").replace(/▁/g, " "));
+  }
+
+  /**
+   * The tokens of the current segment with the time each was written, in seconds from the
+   * start of the stream. Joined, the tokens give getResult() ("▁" is a space).
+   */
+  getTokens(s: EngineStream): [string, number][] {
+    const best = s.best();
+    return best.tokens.slice(this.contextSize).map((t, i) => [this.tokens[t] ?? "", best.frames[i]! * FRAME_SECONDS]);
   }
 
   /** A pause long enough to end the segment, or a segment that has run too long. */

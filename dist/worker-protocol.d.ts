@@ -2,7 +2,10 @@
 import type { DownloadProgress } from "./loader.js";
 import type { KiriASROptions, Result, Segment, StreamOptions } from "./recognizer.js";
 /** The options that can cross to a worker (no callbacks, no runtime objects). */
-export type WorkerLoadOptions = Omit<KiriASROptions, "onProgress" | "ort">;
+export type WorkerLoadOptions = Omit<KiriASROptions, "onProgress" | "ort" | "wordSplitter"> & {
+    /** `false` switches the Khmer word splitter off. A function cannot be sent to a worker. */
+    wordSplitter?: false | null;
+};
 export interface StreamState {
     text: string;
     partial: string;
@@ -42,11 +45,16 @@ export type Request = {
     stream: number;
 } | {
     id: number;
+    op: "words";
+    stream: number;
+} | {
+    id: number;
     op: "transcribe";
     samples: Float32Array;
     sampleRate: number;
     chunkSeconds?: number | undefined;
     partials: boolean;
+    words: boolean;
 } | {
     id: number;
     op: "release";

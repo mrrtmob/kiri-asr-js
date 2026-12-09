@@ -46,10 +46,16 @@ export class WorkerStream {
             this.state = (await this.owner.call({ op: "finish", stream: this.id }));
         return this.state.text;
     }
-    /** Drops a stream that will not be finished. */
+    /** Drops the stream in the worker: one that will not be finished, or a finished one whose words are no longer needed. */
     async close() {
-        if (!this.state.finished)
-            await this.owner.call({ op: "closeStream", stream: this.id });
+        await this.owner.call({ op: "closeStream", stream: this.id });
+    }
+    /**
+     * Every word so far with its start and end time in seconds. Also works after finish(),
+     * for the last few streams that were finished (the worker keeps 8).
+     */
+    async words() {
+        return (await this.owner.call({ op: "words", stream: this.id }));
     }
     /** The values below are those of the last feed() or finish() that resolved. */
     get text() {
@@ -58,6 +64,7 @@ export class WorkerStream {
     get partial() {
         return this.state.partial;
     }
+    /** `tokens` of a segment are filled in once the stream is finished. */
     get segments() {
         return this.state.segments;
     }
@@ -135,6 +142,8 @@ export class KiriASRWorker {
                 files[key] = absolute(files[key]);
             load.model = files;
         }
+        if (typeof load.khmerWords === "string" || load.khmerWords instanceof URL)
+            load.khmerWords = absolute(String(load.khmerWords));
         if (typeof load.wasmPaths === "string")
             load.wasmPaths = absolute(load.wasmPaths);
         else if (load.wasmPaths) {
@@ -207,7 +216,7 @@ export class KiriASRWorker {
             sampleRate = options.sampleRate;
         }
         const onPartial = options.onPartial;
-        return (await this.call({ op: "transcribe", samples, sampleRate, chunkSeconds: options.chunkSeconds, partials: Boolean(onPartial) }, (r) => {
+        return (await this.call({ op: "transcribe", samples, sampleRate, chunkSeconds: options.chunkSeconds, partials: Boolean(onPartial), words: Boolean(options.words) }, (r) => {
             if ("event" in r && r.event === "partial")
                 onPartial?.(r.text);
         }, own && samples.byteOffset === 0 && samples.byteLength === samples.buffer.byteLength ? [samples.buffer] : []));
