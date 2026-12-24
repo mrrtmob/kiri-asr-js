@@ -1,5 +1,6 @@
 /** Messages between the page (worker-client.ts) and the recognition worker (worker.ts). */
 import type { DownloadProgress } from "./loader.js";
+import type { Language } from "./languages.js";
 import type { KiriASROptions, Result, Segment, StreamOptions } from "./recognizer.js";
 
 /** The options that can cross to a worker (no callbacks, no runtime objects). */
@@ -17,6 +18,8 @@ export interface StreamState {
 }
 
 export interface LoadedInfo {
+  language: Language | null;
+  separator: string;
   decodingMethod: KiriASROptions["decodingMethod"] & string;
   endpointing: boolean;
   hotwordsScore: number;

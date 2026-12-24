@@ -4,6 +4,7 @@
  */
 import { decodeAudio, toMonoFloat32, type AudioInput } from "./audio.js";
 import type { DownloadProgress, ModelFiles, ModelSource } from "./loader.js";
+import type { Language } from "./languages.js";
 import type { Result, Segment, StreamOptions, TranscribeOptions } from "./recognizer.js";
 import type { Word } from "./words.js";
 import type { LoadedInfo, Reply, Request, StreamState, WorkerLoadOptions } from "./worker-protocol.js";
@@ -179,6 +180,14 @@ export class KiriASRWorker {
     });
   }
 
+  /** The model's language; see KiriASR.language. */
+  get language(): Language | null {
+    return this.info.language;
+  }
+  /** What stands between two segments: nothing in Chinese, a space in the other languages. */
+  get separator(): string {
+    return this.info.separator;
+  }
   get decodingMethod(): string {
     return this.info.decodingMethod;
   }

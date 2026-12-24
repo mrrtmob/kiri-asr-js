@@ -174,6 +174,14 @@ export class KiriASRWorker {
             this.worker.postMessage({ ...message, id }, transfer);
         });
     }
+    /** The model's language; see KiriASR.language. */
+    get language() {
+        return this.info.language;
+    }
+    /** What stands between two segments: nothing in Chinese, a space in the other languages. */
+    get separator() {
+        return this.info.separator;
+    }
     get decodingMethod() {
         return this.info.decodingMethod;
     }

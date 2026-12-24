@@ -1,18 +1,21 @@
-/** Streaming Khmer ASR: the public API. The recognition engine is in engine.ts. */
+/** Streaming ASR: the public API. The recognition engine is in engine.ts. */
 import * as defaultOrt from "onnxruntime-web/wasm";
 import { decodeAudio, toMonoFloat32, type AudioInput } from "./audio.js";
 import { Recognizer, type DecodingMethod, type EngineStream, type OrtRuntime } from "./model/engine.js";
 import { SAMPLE_RATE } from "./model/features.js";
 import { buildGraph, parseHotwords, Tokenizer, type ContextGraph } from "./model/hotwords.js";
-import { fetchModel, resolveModelFiles, type DownloadProgress, type ModelFiles, type Precision } from "./loader.js";
+import { LANGUAGE_CODES, languageCode, type Language } from "./languages.js";
+import { fetchModel, isModelFiles, resolveLanguage, resolveModelFiles, type DownloadProgress, type ModelFiles, type Precision } from "./loader.js";
 import { normalizeText, strip } from "./text.js";
 import { loadKhmerWords, type KhmerWordsSource, type WordSplitter } from "./khmer-words.js";
 import { buildWords, type Token, type Word } from "./words.js";
 
 /** How long onnxruntime-web may take to start when more than one thread is asked for. */
 const THREAD_START_TIMEOUT_MS = 20000;
-/** Silence appended at the end so the last chunk is decoded. */
+/** Silence appended at the end so the last chunk is decoded. Models with larger chunks get more. */
 const TAIL_PADDING_S = 0.66;
+/** Languages whose model writes the last full stop only after a longer silence. */
+const LANGUAGE_TAIL_PADDING_S: Partial<Record<Language, number>> = { zh: 2.4 };
 
 /** One endpoint-delimited stretch of speech (times in seconds from stream start). */
 export interface Segment {
@@ -46,6 +49,11 @@ export interface KiriASROptions {
    * (and bpe.model). An object: each file as a URL or as bytes.
    */
   model?: string | URL | ModelFiles | null;
+  /**
+   * "km", "en", "zh" or "vi" (names such as "vn" or "Chinese" work too): which language's
+   * model to use when `model` is a folder with one folder per language, as the default is.
+   */
+  language?: Language | (string & {}) | null;
   /** "fp32" (default) or "int8" (quantised: smaller and faster, slightly less exact). */
   precision?: Precision;
   /**
@@ -203,7 +211,7 @@ export class Stream {
     const parts = this.closed.map((s) => s.text);
     const partial = this.partial;
     if (partial) parts.push(partial);
-    return parts.join(" ");
+    return parts.join(this.asr.separator);
   }
 
   /** Seconds of audio received. */
@@ -220,7 +228,8 @@ export class Stream {
     return this.inOrder(async () => {
       if (!this.finished) {
         const sr = this.rate ?? SAMPLE_RATE;
-        this.stream.acceptWaveform(sr, new Float32Array(Math.trunc(TAIL_PADDING_S * sr)));
+        const tail = Math.max(this.asr.tailPadding, this.rec.chunkFrames * 0.01 + 0.21);
+        this.stream.acceptWaveform(sr, new Float32Array(Math.trunc(tail * sr)));
         this.stream.inputFinished();
         while (this.rec.isReady(this.stream)) await this.rec.decodeStream(this.stream);
         const text = strip(this.rec.getResult(this.stream));
@@ -233,7 +242,7 @@ export class Stream {
 }
 
 /**
- * Khmer streaming speech recogniser.
+ * Streaming speech recogniser for Khmer, and for other languages with a model for each.
  *
  *     const asr = await KiriASR.load({ model: "/models/kiri-asr/" });
  *     const result = await asr.transcribe(file);
@@ -249,6 +258,10 @@ export class KiriASR {
   readonly hotwords: [string, number][];
   /** Those of them with characters the model cannot write. */
   readonly skippedHotwords: string[];
+  /** The model's language: the one asked for, or the only one the model knows. Null if it knows several and none was named. */
+  readonly language: Language | null;
+  /** @internal Seconds of silence appended at the end, at least. */
+  readonly tailPadding: number;
   private tokenizer: Tokenizer | null = null;
   private readonly splitterOption: WordSplitter | false | null;
   private readonly khmerWords: KhmerWordsSource | undefined;
@@ -260,7 +273,10 @@ export class KiriASR {
     private readonly bpeModel: Uint8Array | null,
     hotwords: [string, number][],
     skipped: string[],
+    language: Language | null,
   ) {
+    this.language = language;
+    this.tailPadding = (language && LANGUAGE_TAIL_PADDING_S[language]) || TAIL_PADDING_S;
     this.endpointing = Boolean(o.endpointing);
     this.decodingMethod = recognizer.decodingMethod;
     this.hotwordsScore = o.hotwordsScore ?? 3.0;
@@ -268,6 +284,10 @@ export class KiriASR {
     this.skippedHotwords = skipped;
     this.splitterOption = o.wordSplitter ?? null;
     this.khmerWords = o.khmerWords;
+  }
+  /** What stands between two segments: nothing in Chinese, a space in the other languages. */
+  get separator(): string {
+    return this.language === "zh" ? "" : " ";
   }
   /** The Khmer word splitter used for word timestamps (loads the built-in one on first use), or null for none. */
   async wordSplitter(): Promise<WordSplitter | null> {
@@ -293,10 +313,15 @@ export class KiriASR {
     if (parsed.length && decodingMethod !== "modified_beam_search") {
       throw new Error("hotwords need decodingMethod='modified_beam_search'");
     }
-    const { files, bpeOptional } = resolveModelFiles(o.model, precision);
+    const fetching = { fetchOptions: o.fetchOptions, cache: o.cache };
+    let model = o.model;
+    let language = o.language ? languageCode(o.language) : null;
+    // files given one by one are what they are: the language then only says how to join segments
+    if (!isModelFiles(model)) ({ model, language } = await resolveLanguage(model, language, fetching));
+    const { files, bpeOptional } = resolveModelFiles(model, precision);
     // bpe.model is only read for hotwords, and those only work with beam search
     const bytes = await fetchModel(files, {
-      onProgress: o.onProgress, fetchOptions: o.fetchOptions, cache: o.cache,
+      ...fetching, onProgress: o.onProgress,
       needBpe: decodingMethod === "modified_beam_search", bpeOptional,
     });
 
@@ -319,7 +344,10 @@ export class KiriASR {
       rule2MinTrailingSilence: endpointSilence,
       rule3MinUtteranceLength: 20.0,
     });
-    const asr = new KiriASR(recognizer, o, bytes.bpeModel, parsed, []);
+    // a model that knows one language only says which
+    const known = bytes.config.languages;
+    if (language === null && known?.length === 1) language = LANGUAGE_CODES.find((c) => c === known[0]) ?? null;
+    const asr = new KiriASR(recognizer, o, bytes.bpeModel, parsed, [], language);
     if (parsed.length) {
       const { graph, skipped } = asr.hotwordGraph(parsed);
       asr.skippedHotwords.push(...skipped);

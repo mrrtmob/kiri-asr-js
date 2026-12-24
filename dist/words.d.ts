@@ -8,6 +8,7 @@
  *   - a stretch of Khmer has no spaces between its words, so it goes through a Khmer word
  *     splitter (khmer-words.ts, or one you pass in). Without one, a stretch of Khmer between
  *     two spaces stays one unit;
+ *   - Chinese and Japanese characters are one word each;
  *   - punctuation stays with the word before it.
  *
  * Times are estimates in 40 ms steps. A token is written once the model has heard it, so a

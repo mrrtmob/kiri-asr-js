@@ -1,10 +1,11 @@
 # kiri-asr-js
 
-Kiri ASR, the streaming Khmer speech recogniser, running in the browser.
+Kiri ASR, the streaming speech recogniser for Khmer, running in the browser. English, Chinese
+and Vietnamese work too, each with a model of its own (see [Languages](#languages)).
 
 This is a TypeScript port of the [`kiri_asr`](https://github.com/mrrtmob/kiri-asr) Python package.
-The model is [mrrtmob/kiri-asr-small](https://huggingface.co/mrrtmob/kiri-asr-small) on Hugging Face.
- It runs the same
+The default model is [kiritts/kiri-asr-medium](https://huggingface.co/kiritts/kiri-asr-medium) on Hugging Face.
+It runs the same
 ONNX model files with [onnxruntime-web](https://www.npmjs.com/package/onnxruntime-web)
 (WebAssembly), and does everything else itself: resampling, log-mel features, greedy and
 beam search, hotwords, endpointing. On the same audio and settings it gives the same text
@@ -52,6 +53,29 @@ Without a bundler, copy `dist/browser/` to your site and import the file:
 ```
 
 ## Quick start
+
+### Languages
+
+```js
+const asr = await KiriASR.load({ language: "en" });      // "km", "en", "zh" or "vi"; "vn" and "Chinese" work too
+```
+
+Each language has a folder in the model's repo, laid out like any Kiri ASR model:
+
+```
+kiri-asr-medium/
+  encoder.onnx, decoder.onnx, joiner.onnx, tokens.txt, …     Khmer (and English), used without `language`
+  km/  en/  zh/  vn/                                         one model per language
+```
+
+The same works for a folder of your own (`model: "/models/"`), with or without a model at the
+top. Only the files of the language asked for are downloaded. A language without a folder uses
+the model at the top if its `config.json` lists that language; otherwise loading fails with a
+message that says which languages there are.
+
+`await availableLanguages(model?)` lists the languages that have a folder. `asr.language` is the
+language in use, and `asr.separator` is what stands between two segments (nothing in Chinese, a
+space elsewhere). To switch language, load another recogniser.
 
 ### Transcribe a file
 
@@ -215,7 +239,8 @@ cer(reference, hypothesis);            // character error rate in percent, space
 | Option | Default | Meaning |
 |---|---|---|
 | `model` | the Hugging Face URL below | a folder URL, or `{ encoder, decoder, joiner, tokens, bpeModel? }` with each file as a URL, `ArrayBuffer`, `Uint8Array` or `Blob` |
-| `precision` | `"fp32"` | `"int8"` picks `encoder.int8.onnx` etc.: a 26 MB download instead of 90 MB, slightly less exact |
+| `language` | the model at the top of the folder | `"km"`, `"en"`, `"zh"` or `"vi"`; see [Languages](#languages) |
+| `precision` | `"fp32"` | `"int8"` picks `encoder.int8.onnx` etc.: a 68 MB download instead of 252 MB for the default model, slightly less exact |
 | `decodingMethod` | `"greedy_search"` | `"modified_beam_search"` is more accurate (4 paths) |
 | `blankPenalty` | `0` | higher values drop fewer characters; 1.0 to 2.0 are worth trying with beam search |
 | `hotwords` | none | words and phrases to lean towards (needs `modified_beam_search`) |
@@ -246,7 +271,7 @@ Names follow the Python package in camelCase. What differs:
 
 ## Hosting the model files
 
-A model folder holds:
+A model folder holds (sizes of the small model, `kiritts/kiri-asr-small`; the default medium one is 252 MB, or 68 MB as int8):
 
 | File | fp32 | int8 |
 |---|---|---|
@@ -254,6 +279,7 @@ A model folder holds:
 | `decoder.onnx` / `decoder.int8.onnx` | 2.1 MB | 0.5 MB |
 | `joiner.onnx` / `joiner.int8.onnx` | 1.0 MB | 0.3 MB |
 | `tokens.txt` | 7 kB | 7 kB |
+| `config.json` (optional: which languages the model knows) | 1 kB | 1 kB |
 | `bpe.model` (only fetched for beam search; used by hotwords) | 0.2 MB | 0.2 MB |
 | **download** | **90.1 MB** | **26.1 MB** |
 
@@ -264,7 +290,7 @@ or pass `cache: true` to keep them in Cache Storage (they are stored under their
 never checked for updates, so change the URL when you change the model).
 
 With no `model`, the files are requested from
-`https://huggingface.co/mrrtmob/kiri-asr-small/resolve/main/`.
+`https://huggingface.co/kiritts/kiri-asr-medium/resolve/main/`.
 
 onnxruntime-web also needs its own `ort-wasm-simd-threaded.wasm` (14.5 MB). The single-file
 build looks for it next to `kiri-asr.js` / `worker.js`, which is where `pnpm build` puts it.
@@ -316,6 +342,7 @@ with 4 threads at about the speed of 1 (real-time factor 0.083 against 0.089).
 | Text normalisation and CER | identical |
 | Khmer word splitter, 405 texts | identical words |
 | Word timestamps, greedy and beam, 4 clips and a live stream with a pause | same tokens and token times, same words; word times within 0.01 s (rounding) |
+| English, Chinese and Vietnamese models, fp32: 23 decodes, greedy and beam, with hotwords and with a pause | same text, tokens, token times, segments and words |
 | Final text, int8 | 18 of 20 (greedy) and 19 of 20 (beam, blank penalty 1.0) identical; the others differ by 1 to 4 % of their characters |
 
 The int8 difference comes from onnxruntime, not from the port. The quantised encoder rounds
@@ -335,13 +362,15 @@ pnpm test           # needs the model: KIRI_ASR_MODEL_DIR=/path/to/model pnpm te
 ```
 
 The tests run in Node on the same code and the same onnxruntime-web WASM backend as the
-browser. Those that need the model files are skipped, with a warning, if the folder is not
+browser. `KIRI_ASR_MODELS` is the folder with
+the language folders. Tests that need model files are skipped, with a warning, if the folder is not
 there. `onnxruntime-node` is a dev dependency used only by the int8 test described above.
 
 To rebuild the reference outputs (needs the Python package and the two FLEURS pickles):
 
 ```bash
 python scripts/make_fixtures.py --model <model dir> --khmer <test_wav.pkl> --english <test_wav.pkl>
+python scripts/make_language_fixtures.py <folder with en, zh and vn>
 ```
 
 ### Demo
@@ -359,7 +388,7 @@ one. Without `--model` (or `KIRI_ASR_MODEL_DIR`) the page uses the default Huggi
 `--isolated` sends the headers that allow more than one thread.
 
 `?audio=<url>&run=1` loads and transcribes an audio file straight away, e.g.
-`http://localhost:8791/demo/?audio=/test/fixtures/wav/km_0281.wav&run=1`; `method=beam`,
+`http://localhost:8791/demo/?audio=/test/fixtures/wav/km_0281.wav&run=1`; `language=en`, `method=beam`,
 `penalty=1.0`, `precision=int8`, `threads=4` and `worker=0` preset the settings.
 
 ### Next.js app
@@ -382,6 +411,7 @@ model files, and a `POST /api/transcribe` endpoint that runs the same library on
 | `src/text.ts` | text normalisation and CER |
 | `src/khmer-words.ts`, `src/khmer_words.json.gz` | the Khmer word splitter and its data |
 | `src/words.ts` | word timestamps from token times |
+| `src/languages.ts` | the languages and their folder names |
 | `src/loader.ts` | finds and downloads the model files |
 | `src/recognizer.ts` | the public API: `KiriASR`, `Stream` |
 | `src/audio.ts`, `src/microphone.ts` | browser audio: file decoding, microphone capture |

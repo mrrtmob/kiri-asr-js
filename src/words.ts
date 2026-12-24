@@ -8,6 +8,7 @@
  *   - a stretch of Khmer has no spaces between its words, so it goes through a Khmer word
  *     splitter (khmer-words.ts, or one you pass in). Without one, a stretch of Khmer between
  *     two spaces stays one unit;
+ *   - Chinese and Japanese characters are one word each;
  *   - punctuation stays with the word before it.
  *
  * Times are estimates in 40 ms steps. A token is written once the model has heard it, so a
@@ -37,6 +38,7 @@ const FRAME_SECONDS = 0.04;
 const isKhmer = (ch: string): boolean => (ch >= "ក" && ch <= "៿") || (ch >= "᧠" && ch <= "᧿");
 const isPunct = (ch: string): boolean => /[\p{P}\p{S}]/u.test(ch);
 const isSpace = (ch: string): boolean => /\s/u.test(ch);
+const isCjk = (ch: string): boolean => /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]/u.test(ch);
 const round2 = (x: number): number => Math.round(x * 100) / 100;
 
 /** The text of the tokens, and for each character the time it begins and ends. A token's characters share its span evenly. */
@@ -119,6 +121,24 @@ function splitKhmer(text: string, splitter: WordSplitter | null): string[] {
   return words;
 }
 
+/** Each Chinese or Japanese character on its own, other letters and digits kept together. */
+function splitCjk(text: string): string[] {
+  const parts: string[] = [];
+  let last = { cjk: false, punct: true };              // what the last part holds
+  for (const c of text) {
+    const cjk = isCjk(c);
+    const punct = isPunct(c);
+    if (parts.length && (punct || last.punct || !(cjk || last.cjk))) {
+      parts[parts.length - 1] += c;
+      last = { cjk: last.cjk || cjk, punct: last.punct && punct };
+    } else {
+      parts.push(c);
+      last = { cjk, punct };
+    }
+  }
+  return parts;
+}
+
 /** Words with times from the tokens of one segment that spans `start`..`end` seconds. */
 export function buildWords(tokens: readonly Token[], start: number, end: number, splitter: WordSplitter | null = null): Word[] {
   if (tokens.length === 0) return [];
@@ -128,7 +148,7 @@ export function buildWords(tokens: readonly Token[], start: number, end: number,
   for (const [a, b, khmer] of spans(chars)) {
     const text = chars.slice(a, b).join("");
     let i = a;
-    for (const part of khmer ? splitKhmer(text, splitter) : [text]) {
+    for (const part of khmer ? splitKhmer(text, splitter) : splitCjk(text)) {
       const j = i + Array.from(part).length;
       words.push({ text: part, start: round2(begins[i]!), end: round2(Math.max(ends[j - 1]!, begins[i]! + 0.01)) });
       i = j;

@@ -3,8 +3,13 @@
  *
  * The model is three ONNX files:
  *   encoder  feature frames + its own memory of the past -> one vector per 40 ms of audio
- *   decoder  the last two output tokens                  -> a vector summarising them
+ *   decoder  the last few output tokens                  -> a vector summarising them
  *   joiner   encoder vector + decoder vector             -> a score for every token and for "nothing"
+ *
+ * Two things only some models have, both read from the files:
+ *   - a decoder with a memory of its own (inputs h and c), which has seen every token so far;
+ *   - token durations (a second joiner output): with each token, or "nothing", the model says
+ *     how many frames to move on, so it can write several tokens on one frame and skip others.
  *
  * A stream is decoded one encoder chunk at a time (the chunk length is fixed in the model
  * file), so text is available while audio is still arriving.
@@ -22,6 +27,15 @@ export type DecodingMethod = "greedy_search" | "modified_beam_search";
 export type OrtRuntime = Pick<typeof OrtTypes, "InferenceSession" | "Tensor">;
 /** The token list of a tokens.txt file ("piece id" per line), in id order. */
 export declare function loadTokens(text: string): string[];
+/** A decoder with a memory, after reading `length` tokens. */
+interface DecoderMemory {
+    length: number;
+    out: Float32Array;
+    h: OrtTypes.Tensor;
+    c: OrtTypes.Tensor;
+    /** The memories one token further on that were already computed. */
+    next: Map<number, DecoderMemory>;
+}
 /** One hypothesis of a stream. */
 export interface Hypothesis {
     /** Context padding followed by the tokens written so far. */
@@ -33,6 +47,10 @@ export interface Hypothesis {
     state: ContextNode | null;
     /** The encoder frame each token was written on, counted from the stream start. */
     frames: number[];
+    /** Models with durations: the next encoder frame this hypothesis reads. */
+    nextFrame: number;
+    /** Models whose decoder has a memory: the memory after all tokens, or all but the last one. */
+    memory: DecoderMemory | null;
 }
 /** State of one audio stream: buffered features, encoder memory, hypotheses. */
 export declare class EngineStream {
@@ -89,6 +107,8 @@ export declare class Recognizer {
     /** ... of which this many are new. */
     readonly chunkShift: number;
     readonly contextSize: number;
+    /** The model says with every token how many frames to move on. */
+    readonly hasDurations: boolean;
     readonly tokens: string[];
     readonly decodingMethod: DecodingMethod;
     readonly blankPenalty: number;
@@ -105,15 +125,23 @@ export declare class Recognizer {
     private readonly encOutputs;
     private readonly decOutput;
     private readonly joinerOutput;
+    private readonly durationOutput;
+    /** Size of the decoder's own memory; 0 = it has none. */
+    private readonly memorySize;
+    private startMemory;
     private constructor();
     static create(o: RecognizerOptions): Promise<Recognizer>;
     /** Frees the three onnxruntime sessions. The recogniser cannot be used afterwards. */
     release(): Promise<void>;
     /** The encoder's memory starts as zeros (shapes come from the model file). */
     initialStates(): Record<string, OrtTypes.Tensor>;
+    /** The decoder's vector after the tokens of a hypothesis. */
     private decoderOut;
-    /** encFrame [D], dec: N vectors -> logits [N * vocab] (a fresh array). */
-    private joinerLogits;
+    /** Brings the decoder memory of a hypothesis up to its last token. */
+    private remember;
+    private decoderStep;
+    /** encFrame [D], dec: N vectors -> logits [N * vocab] and, if the model has them, durations [N * D] (fresh arrays). */
+    private join;
     /** contextGraph: left out = the recogniser's hotwords; null = none for this stream. */
     createStream(contextGraph?: ContextGraph | null): EngineStream;
     isReady(s: EngineStream): boolean;
@@ -122,6 +150,11 @@ export declare class Recognizer {
     private greedyStep;
     /** Keep the best few hypotheses; each may add at most one token per frame. */
     private beamStep;
+    /**
+     * One frame for a model with durations. A hypothesis that has jumped past this frame waits;
+     * the others choose a token (or nothing) together with how many frames to move on.
+     */
+    private durationStep;
     getResult(s: EngineStream): string;
     /**
      * The tokens of the current segment with the time each was written, in seconds from the
@@ -132,4 +165,5 @@ export declare class Recognizer {
     isEndpoint(s: EngineStream): boolean;
     reset(s: EngineStream): void;
 }
+export {};
 //# sourceMappingURL=engine.d.ts.map

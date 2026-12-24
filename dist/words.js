@@ -7,6 +7,7 @@ const FRAME_SECONDS = 0.04;
 const isKhmer = (ch) => (ch >= "ក" && ch <= "៿") || (ch >= "᧠" && ch <= "᧿");
 const isPunct = (ch) => /[\p{P}\p{S}]/u.test(ch);
 const isSpace = (ch) => /\s/u.test(ch);
+const isCjk = (ch) => /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]/u.test(ch);
 const round2 = (x) => Math.round(x * 100) / 100;
 /** The text of the tokens, and for each character the time it begins and ends. A token's characters share its span evenly. */
 function charTimes(tokens, start, end) {
@@ -97,6 +98,24 @@ function splitKhmer(text, splitter) {
         words.push(lead);
     return words;
 }
+/** Each Chinese or Japanese character on its own, other letters and digits kept together. */
+function splitCjk(text) {
+    const parts = [];
+    let last = { cjk: false, punct: true }; // what the last part holds
+    for (const c of text) {
+        const cjk = isCjk(c);
+        const punct = isPunct(c);
+        if (parts.length && (punct || last.punct || !(cjk || last.cjk))) {
+            parts[parts.length - 1] += c;
+            last = { cjk: last.cjk || cjk, punct: last.punct && punct };
+        }
+        else {
+            parts.push(c);
+            last = { cjk, punct };
+        }
+    }
+    return parts;
+}
 /** Words with times from the tokens of one segment that spans `start`..`end` seconds. */
 export function buildWords(tokens, start, end, splitter = null) {
     if (tokens.length === 0)
@@ -107,7 +126,7 @@ export function buildWords(tokens, start, end, splitter = null) {
     for (const [a, b, khmer] of spans(chars)) {
         const text = chars.slice(a, b).join("");
         let i = a;
-        for (const part of khmer ? splitKhmer(text, splitter) : [text]) {
+        for (const part of khmer ? splitKhmer(text, splitter) : splitCjk(text)) {
             const j = i + Array.from(part).length;
             words.push({ text: part, start: round2(begins[i]), end: round2(Math.max(ends[j - 1], begins[i] + 0.01)) });
             i = j;

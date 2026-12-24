@@ -1,13 +1,13 @@
 // The demo page. Plain JavaScript on top of the bundled library (run `pnpm build` first).
 //
 // Query parameters, handy for testing: ?audio=<url of an audio file> loads that file,
-// ?run=1 transcribes it straight away, and model, precision, method, penalty, threads,
+// ?run=1 transcribes it straight away, and language, model, precision, method, penalty, threads,
 // worker=0 preset the settings.
-import { DEFAULT_MODEL_URL, KiriASR, KiriASRWorker, decodeAudio, startMicrophone } from "../dist/browser/kiri-asr.js";
+import { DEFAULT_LANGUAGE, DEFAULT_MODEL_URL, LANGUAGES, languageCode, KiriASR, KiriASRWorker, decodeAudio, startMicrophone } from "../dist/browser/kiri-asr.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
-  model: $("model"), precision: $("precision"), threads: $("threads"), method: $("method"), penalty: $("penalty"),
+  language: $("language"), model: $("model"), precision: $("precision"), threads: $("threads"), method: $("method"), penalty: $("penalty"),
   hotwords: $("hotwords"), hotscore: $("hotscore"), silence: $("silence"), endpointing: $("endpointing"),
   useWorker: $("useWorker"), threadsHint: $("threadsHint"), load: $("load"), progress: $("progress"), modelInfo: $("modelInfo"),
   tabFile: $("tabFile"), tabMic: $("tabMic"), panelFile: $("panelFile"), panelMic: $("panelMic"),
@@ -38,6 +38,7 @@ const megabytes = (n) => `${(n / 1048576).toFixed(1)} MB`;
 
 function settings() {
   return {
+    language: el.language.value,
     model: el.model.value.trim() || DEFAULT_MODEL_URL,
     precision: el.precision.value,
     numThreads: Math.max(1, Math.trunc(Number(el.threads.value) || 1)),
@@ -80,7 +81,7 @@ async function ensureModel() {
       asrKey = key;
       const seconds = (performance.now() - t0) / 1000;
       el.statLoad.textContent = fmt(seconds, 1);
-      el.modelInfo.textContent = `Model ready: ${s.precision}, ${s.decodingMethod === "greedy_search" ? "greedy" : "beam search"}` +
+      el.modelInfo.textContent = `Model ready: ${LANGUAGES[s.language].name}, ${s.precision}, ${s.decodingMethod === "greedy_search" ? "greedy" : "beam search"}` +
         `${s.blankPenalty ? ", blank penalty " + s.blankPenalty : ""}, ${worker ? "in a worker" : "on the page"}.`;
     } catch (e) {
       el.modelInfo.textContent = "The model could not be loaded.";
@@ -295,8 +296,15 @@ el.load.addEventListener("click", async () => {
   }
 });
 
+for (const [code, { name }] of Object.entries(LANGUAGES)) el.language.append(new Option(name, code));
+el.language.addEventListener("change", () => {
+  el.transcript.lang = el.hotwords.lang = el.language.value;
+});
+
 async function init() {
   const params = new URLSearchParams(location.search);
+  el.language.value = params.get("language") ? languageCode(params.get("language")) : DEFAULT_LANGUAGE;
+  el.language.dispatchEvent(new Event("change"));
   let config = {};
   try {
     const r = await fetch("./config.json");

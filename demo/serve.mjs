@@ -24,8 +24,9 @@ const verbose = args.includes("--verbose");
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const modelArg = arg("--model", process.env.KIRI_ASR_MODEL_DIR ?? "");
 const modelDir = modelArg ? resolve(modelArg) : "";
-if (modelDir && !existsSync(join(modelDir, "tokens.txt"))) {
-  console.error(`No tokens.txt in ${modelDir}: is this a model folder?`);
+const isModel = (dir) => existsSync(join(dir, "tokens.txt"));
+if (modelDir && ![".", "km", "en", "zh", "vn"].some((name) => isModel(join(modelDir, name)))) {
+  console.error(`No tokens.txt in ${modelDir}: is this a model folder, or a folder with km, en, zh, vn in it?`);
   process.exit(1);
 }
 if (!existsSync(join(root, "dist", "browser", "kiri-asr.js"))) {

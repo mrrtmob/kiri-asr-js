@@ -4,6 +4,7 @@
  */
 import { type AudioInput } from "./audio.js";
 import type { DownloadProgress } from "./loader.js";
+import type { Language } from "./languages.js";
 import type { Result, Segment, StreamOptions, TranscribeOptions } from "./recognizer.js";
 import type { Word } from "./words.js";
 import type { Reply, Request, WorkerLoadOptions } from "./worker-protocol.js";
@@ -62,6 +63,10 @@ export declare class KiriASRWorker {
     private static start;
     /** @internal */
     call(message: Send, event?: (r: Reply) => void, transfer?: Transferable[]): Promise<unknown>;
+    /** The model's language; see KiriASR.language. */
+    get language(): Language | null;
+    /** What stands between two segments: nothing in Chinese, a space in the other languages. */
+    get separator(): string;
     get decodingMethod(): string;
     get endpointing(): boolean;
     get hotwordsScore(): number;

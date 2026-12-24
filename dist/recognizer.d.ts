@@ -1,6 +1,7 @@
 import { type AudioInput } from "./audio.js";
 import { Recognizer, type DecodingMethod, type OrtRuntime } from "./model/engine.js";
 import { type ContextGraph } from "./model/hotwords.js";
+import { type Language } from "./languages.js";
 import { type DownloadProgress, type ModelFiles, type Precision } from "./loader.js";
 import { type KhmerWordsSource, type WordSplitter } from "./khmer-words.js";
 import { type Token, type Word } from "./words.js";
@@ -33,6 +34,11 @@ export interface KiriASROptions {
      * (and bpe.model). An object: each file as a URL or as bytes.
      */
     model?: string | URL | ModelFiles | null;
+    /**
+     * "km", "en", "zh" or "vi" (names such as "vn" or "Chinese" work too): which language's
+     * model to use when `model` is a folder with one folder per language, as the default is.
+     */
+    language?: Language | (string & {}) | null;
     /** "fp32" (default) or "int8" (quantised: smaller and faster, slightly less exact). */
     precision?: Precision;
     /**
@@ -137,7 +143,7 @@ export declare class Stream {
     finish(): Promise<string>;
 }
 /**
- * Khmer streaming speech recogniser.
+ * Streaming speech recogniser for Khmer, and for other languages with a model for each.
  *
  *     const asr = await KiriASR.load({ model: "/models/kiri-asr/" });
  *     const result = await asr.transcribe(file);
@@ -156,10 +162,16 @@ export declare class KiriASR {
     readonly hotwords: [string, number][];
     /** Those of them with characters the model cannot write. */
     readonly skippedHotwords: string[];
+    /** The model's language: the one asked for, or the only one the model knows. Null if it knows several and none was named. */
+    readonly language: Language | null;
+    /** @internal Seconds of silence appended at the end, at least. */
+    readonly tailPadding: number;
     private tokenizer;
     private readonly splitterOption;
     private readonly khmerWords;
     private constructor();
+    /** What stands between two segments: nothing in Chinese, a space in the other languages. */
+    get separator(): string;
     /** The Khmer word splitter used for word timestamps (loads the built-in one on first use), or null for none. */
     wordSplitter(): Promise<WordSplitter | null>;
     /** The words of segments (from a Result or a Stream) with their start and end times. */

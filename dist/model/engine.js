@@ -6,6 +6,8 @@ import { strip } from "../text.js";
 export const BLANK = 0;
 /** Seconds of audio in one encoder output frame. */
 export const FRAME_SECONDS = 0.04;
+/** For models with durations: move on after this many tokens on one frame. */
+const MAX_TOKENS_PER_FRAME = 5;
 const f32 = Math.fround;
 function logAddExp(a, b) {
     if (a === b)
@@ -16,6 +18,35 @@ function logAddExp(a, b) {
     if (d <= 0)
         return b + Math.log1p(Math.exp(d));
     return NaN;
+}
+/** Log-softmax of `n` values from `at`, in place, in single precision as numpy does. */
+function logSoftmax(scores, at, n) {
+    let max = -Infinity;
+    for (let i = at; i < at + n; i++)
+        if (scores[i] > max)
+            max = scores[i];
+    let sum = 0;
+    for (let i = at; i < at + n; i++)
+        sum += f32(Math.exp(f32(scores[i] - max)));
+    const logSum = f32(Math.log(f32(sum)));
+    for (let i = at; i < at + n; i++)
+        scores[i] = f32(scores[i] - max) - logSum;
+}
+/** The positions of the `n` largest of `size` values from `at`, best first. */
+function largest(scores, at, size, n) {
+    const top = [];
+    for (let i = at; i < at + size; i++) {
+        const v = scores[i];
+        if (top.length === n && !(v > scores[top[n - 1]]))
+            continue;
+        let to = top.length;
+        while (to > 0 && v > scores[top[to - 1]])
+            to--;
+        top.splice(to, 0, i);
+        if (top.length > n)
+            top.pop();
+    }
+    return top;
 }
 /** The token list of a tokens.txt file ("piece id" per line), in id order. */
 export function loadTokens(text) {
@@ -65,7 +96,9 @@ export class EngineStream {
         const ctx = new Array(this.rec.contextSize - 1).fill(-1);
         ctx.push(BLANK);
         const graph = this.contextGraph;
-        this.hyps = new Map([[ctx.join(","), { tokens: ctx, logProb: 0.0, trailing: 0, state: graph ? graph.root : null, frames: [] }]]);
+        this.hyps = new Map([[ctx.join(","), {
+                    tokens: ctx, logProb: 0.0, trailing: 0, state: graph ? graph.root : null, frames: [], nextFrame: this.framesTotal, memory: null,
+                }]]);
         this.framesDecoded = 0;
     }
     acceptWaveform(sampleRate, samples) {
@@ -113,6 +146,8 @@ export class Recognizer {
     /** ... of which this many are new. */
     chunkShift;
     contextSize;
+    /** The model says with every token how many frames to move on. */
+    hasDurations;
     tokens;
     decodingMethod;
     blankPenalty;
@@ -129,7 +164,11 @@ export class Recognizer {
     encOutputs;
     decOutput;
     joinerOutput;
-    constructor(ort, encoder, decoder, joiner, encoderInputs, metadata, contextSize, o) {
+    durationOutput;
+    /** Size of the decoder's own memory; 0 = it has none. */
+    memorySize;
+    startMemory = null;
+    constructor(ort, encoder, decoder, joiner, encoderInputs, metadata, contextSize, memorySize, o) {
         this.ort = ort;
         this.encoder = encoder;
         this.decoder = decoder;
@@ -147,6 +186,9 @@ export class Recognizer {
         this.encOutputs = encoder.outputNames;
         this.decOutput = decoder.outputNames[0];
         this.joinerOutput = joiner.outputNames[0];
+        this.durationOutput = joiner.outputNames[1] ?? "";
+        this.hasDurations = this.durationOutput !== "";
+        this.memorySize = memorySize;
         this.contextSize = contextSize;
         this.tokens = typeof o.tokens === "string" ? loadTokens(o.tokens) : [...o.tokens];
         this.decodingMethod = o.decodingMethod ?? "greedy_search";
@@ -174,6 +216,10 @@ export class Recognizer {
         if (!Number.isInteger(contextSize) || contextSize < 1) {
             throw new Error("cannot read the context size from the decoder's input shape");
         }
+        const memory = decInfo.inputs.find((i) => i.name === "h");
+        const memorySize = memory ? Number(memory.shape[1]) : 0;
+        if (!Number.isInteger(memorySize))
+            throw new Error("cannot read the size of the decoder's memory from its input shape");
         const options = {
             intraOpNumThreads: Math.max(1, Math.trunc(o.numThreads ?? 1)),
             interOpNumThreads: 1,
@@ -184,7 +230,7 @@ export class Recognizer {
         const encoder = await InferenceSession.create(o.encoder, options);
         const decoder = await InferenceSession.create(o.decoder, options);
         const joiner = await InferenceSession.create(o.joiner, options);
-        return new Recognizer(o.ort, encoder, decoder, joiner, encInfo.inputs, encInfo.metadata, contextSize, o);
+        return new Recognizer(o.ort, encoder, decoder, joiner, encInfo.inputs, encInfo.metadata, contextSize, memorySize, o);
     }
     /** Frees the three onnxruntime sessions. The recogniser cannot be used afterwards. */
     async release() {
@@ -204,8 +250,11 @@ export class Recognizer {
         }
         return states;
     }
-    async decoderOut(tokens) {
-        const context = tokens.slice(-this.contextSize);
+    /** The decoder's vector after the tokens of a hypothesis. */
+    async decoderOut(hyp) {
+        if (this.memorySize)
+            return (await this.remember(hyp)).out;
+        const context = hyp.tokens.slice(-this.contextSize);
         const key = context.join(",");
         let v = this.decCache.get(key);
         if (v === undefined) {
@@ -218,8 +267,37 @@ export class Recognizer {
         }
         return v;
     }
-    /** encFrame [D], dec: N vectors -> logits [N * vocab] (a fresh array). */
-    async joinerLogits(encFrame, dec) {
+    /** Brings the decoder memory of a hypothesis up to its last token. */
+    async remember(hyp) {
+        const { tokens } = hyp;
+        if (hyp.memory === null) {
+            // the start of every segment: zeros, moved on by the start context
+            if (this.startMemory === null) {
+                const zeros = () => new this.ort.Tensor("float32", new Float32Array(this.memorySize), [1, this.memorySize]);
+                this.startMemory = await this.decoderStep(tokens.slice(0, this.contextSize), zeros(), zeros(), this.contextSize);
+            }
+            hyp.memory = { ...this.startMemory, next: new Map() };
+        }
+        while (hyp.memory.length < tokens.length) {
+            const from = hyp.memory;
+            const y = tokens[from.length];
+            let to = from.next.get(y);
+            if (to === undefined) {
+                const length = from.length + 1;
+                to = await this.decoderStep(tokens.slice(length - this.contextSize, length), from.h, from.c, length);
+                from.next.set(y, to);
+            }
+            hyp.memory = to;
+        }
+        return hyp.memory;
+    }
+    async decoderStep(context, h, c, length) {
+        const y = new this.ort.Tensor("int64", BigInt64Array.from(context, (t) => BigInt(t)), [1, this.contextSize]);
+        const out = await this.decoder.run({ y, h, c });
+        return { length, out: Float32Array.from(out["decoder_out"].data), h: out["new_h"], c: out["new_c"], next: new Map() };
+    }
+    /** encFrame [D], dec: N vectors -> logits [N * vocab] and, if the model has them, durations [N * D] (fresh arrays). */
+    async join(encFrame, dec) {
         const n = dec.length;
         const enc = new Float32Array(n * encFrame.length);
         const width = dec[0].length;
@@ -232,7 +310,10 @@ export class Recognizer {
             encoder_out: new this.ort.Tensor("float32", enc, [n, encFrame.length]),
             decoder_out: new this.ort.Tensor("float32", decoderOut, [n, width]),
         });
-        return out[this.joinerOutput].data;
+        return {
+            logits: out[this.joinerOutput].data,
+            durations: this.hasDurations ? out[this.durationOutput].data : null,
+        };
     }
     // ---- the stream API -----------------------------------------------------------
     /** contextGraph: left out = the recogniser's hotwords; null = none for this stream. */
@@ -263,7 +344,9 @@ export class Recognizer {
         const greedy = this.decodingMethod === "greedy_search";
         for (let t = 0; t < numFrames; t++) {
             const frame = data.subarray(t * dim, (t + 1) * dim);
-            if (greedy)
+            if (this.hasDurations)
+                await this.durationStep(s, frame);
+            else if (greedy)
                 await this.greedyStep(s, frame);
             else
                 await this.beamStep(s, frame);
@@ -273,7 +356,7 @@ export class Recognizer {
     }
     async greedyStep(s, frame) {
         const [key, hyp] = s.hyps.entries().next().value;
-        const logits = await this.joinerLogits(frame, [await this.decoderOut(hyp.tokens)]);
+        const { logits } = await this.join(frame, [await this.decoderOut(hyp)]);
         if (this.blankPenalty)
             logits[BLANK] = logits[BLANK] - this.blankPenalty;
         let y = 0;
@@ -281,11 +364,11 @@ export class Recognizer {
             if (logits[i] > logits[y])
                 y = i;
         if (y === BLANK) {
-            s.hyps = new Map([[key, { tokens: hyp.tokens, logProb: hyp.logProb, trailing: hyp.trailing + 1, state: null, frames: hyp.frames }]]);
+            s.hyps = new Map([[key, { ...hyp, trailing: hyp.trailing + 1, state: null }]]);
         }
         else {
             const tokens = [...hyp.tokens, y];
-            s.hyps = new Map([[tokens.join(","), { tokens, logProb: hyp.logProb, trailing: 0, state: null, frames: [...hyp.frames, s.framesTotal] }]]);
+            s.hyps = new Map([[tokens.join(","), { ...hyp, tokens, trailing: 0, state: null, frames: [...hyp.frames, s.framesTotal] }]]);
         }
     }
     /** Keep the best few hypotheses; each may add at most one token per frame. */
@@ -293,40 +376,21 @@ export class Recognizer {
         const hyps = [...s.hyps.values()];
         const dec = [];
         for (const h of hyps)
-            dec.push(await this.decoderOut(h.tokens));
-        const scores = await this.joinerLogits(frame, dec);
+            dec.push(await this.decoderOut(h));
+        const { logits: scores } = await this.join(frame, dec);
         const vocab = scores.length / hyps.length;
         // log-softmax of every row plus the log prob of its hypothesis, in single precision as numpy does
         for (let h = 0; h < hyps.length; h++) {
             const row = h * vocab;
             if (this.blankPenalty)
                 scores[row + BLANK] = scores[row + BLANK] - this.blankPenalty;
-            let max = -Infinity;
-            for (let i = 0; i < vocab; i++)
-                if (scores[row + i] > max)
-                    max = scores[row + i];
-            let sum = 0;
-            for (let i = 0; i < vocab; i++)
-                sum += f32(Math.exp(f32(scores[row + i] - max)));
-            const logSum = f32(Math.log(f32(sum)));
+            logSoftmax(scores, row, vocab);
             const lp = f32(hyps[h].logProb);
             for (let i = 0; i < vocab; i++)
-                scores[row + i] = f32(f32(scores[row + i] - max) - logSum) + lp;
+                scores[row + i] = scores[row + i] + lp;
         }
         // the n best (hypothesis, token) pairs, best first
-        const n = Math.min(this.maxActivePaths, scores.length);
-        const top = [];
-        for (let i = 0; i < scores.length; i++) {
-            const v = scores[i];
-            if (top.length === n && !(v > scores[top[n - 1]]))
-                continue;
-            let at = top.length;
-            while (at > 0 && v > scores[top[at - 1]])
-                at--;
-            top.splice(at, 0, i);
-            if (top.length > n)
-                top.pop();
-        }
+        const top = largest(scores, 0, scores.length, Math.min(this.maxActivePaths, scores.length));
         const graph = s.contextGraph;
         const next = new Map();
         for (const i of top) {
@@ -354,16 +418,82 @@ export class Recognizer {
             const key = tokens.join(",");
             const old = next.get(key);
             if (old === undefined)
-                next.set(key, { tokens, logProb: lp, trailing, state, frames });
+                next.set(key, { ...hyp, tokens, logProb: lp, trailing, state, frames });
             else {
                 // the same text reached two ways: add the probabilities, keep the likelier timing
                 next.set(key, {
-                    tokens, logProb: logAddExp(old.logProb, lp), trailing: Math.min(old.trailing, trailing), state,
+                    ...hyp, tokens, logProb: logAddExp(old.logProb, lp), trailing: Math.min(old.trailing, trailing), state,
                     frames: lp > old.logProb ? frames : old.frames,
                 });
             }
         }
         s.hyps = next;
+    }
+    /**
+     * One frame for a model with durations. A hypothesis that has jumped past this frame waits;
+     * the others choose a token (or nothing) together with how many frames to move on.
+     */
+    async durationStep(s, frame) {
+        const now = s.framesTotal;
+        const beam = this.decodingMethod === "greedy_search" ? 1 : this.maxActivePaths;
+        const graph = beam > 1 ? s.contextGraph : null;
+        let waiting = new Map();
+        let active = new Map();
+        for (const [key, h] of s.hyps)
+            (h.nextFrame > now ? waiting : active).set(key, h);
+        for (let turn = 0; turn < MAX_TOKENS_PER_FRAME && active.size > 0; turn++) {
+            const last = turn === MAX_TOKENS_PER_FRAME - 1;
+            const hyps = [...active.values()];
+            const dec = [];
+            for (const h of hyps)
+                dec.push(await this.decoderOut(h));
+            const { logits, durations } = await this.join(frame, dec);
+            const vocab = logits.length / hyps.length;
+            const steps = durations.length / hyps.length;
+            const choices = [];
+            hyps.forEach((hyp, h) => {
+                const row = h * vocab;
+                const dur = h * steps;
+                if (this.blankPenalty)
+                    logits[row + BLANK] = logits[row + BLANK] - this.blankPenalty;
+                logSoftmax(logits, row, vocab);
+                logSoftmax(durations, dur, steps);
+                for (const at of largest(logits, row, vocab, Math.min(beam, vocab))) {
+                    const y = at - row;
+                    const first = y === BLANK ? 1 : 0; // "nothing" always moves on
+                    const d = largest(durations, dur + first, steps - first, 1)[0] - dur;
+                    choices.push({ score: hyp.logProb + logits[at] + durations[dur + d], hyp, y, d });
+                }
+            });
+            choices.sort((a, b) => b.score - a.score);
+            const again = new Map();
+            for (const { score, hyp, y, d } of choices.slice(0, beam)) {
+                const h = { ...hyp, logProb: score, nextFrame: now + d };
+                if (y === BLANK)
+                    h.trailing += d;
+                else {
+                    h.tokens = [...hyp.tokens, y];
+                    h.trailing = Math.max(0, d - 1);
+                    h.frames = [...hyp.frames, now];
+                    if (graph !== null) {
+                        const [bonus, to] = graph.step(hyp.state, y);
+                        h.logProb += bonus;
+                        h.state = to;
+                    }
+                    if (d === 0 && last)
+                        h.nextFrame = now + 1;
+                }
+                const into = h.nextFrame > now ? waiting : again;
+                const key = h.tokens.join(",");
+                const old = into.get(key);
+                // the same text reached two ways: add the probabilities, keep the likelier timing
+                into.set(key, old === undefined ? h : { ...(h.logProb > old.logProb ? h : old), logProb: logAddExp(old.logProb, h.logProb) });
+            }
+            const ranked = [...waiting.entries(), ...again.entries()].sort((a, b) => b[1].logProb - a[1].logProb).slice(0, beam);
+            waiting = new Map(ranked.filter(([, h]) => h.nextFrame > now));
+            active = new Map(ranked.filter(([, h]) => h.nextFrame <= now));
+        }
+        s.hyps = waiting;
     }
     getResult(s) {
         const toks = s.best().tokens.slice(this.contextSize);

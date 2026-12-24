@@ -48,6 +48,7 @@ async function handle(m: Request): Promise<unknown> {
         : m.options;
       asr = await KiriASR.load(options);
       const info: LoadedInfo = {
+        language: asr.language, separator: asr.separator,
         decodingMethod: asr.decodingMethod, endpointing: asr.endpointing, hotwordsScore: asr.hotwordsScore,
         hotwords: asr.hotwords, skippedHotwords: asr.skippedHotwords,
       };

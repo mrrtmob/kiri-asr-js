@@ -1,4 +1,5 @@
 /** Finding and downloading the model files. Uses only `fetch` (and, on request, the Cache API). */
+import { DEFAULT_LANGUAGE, LANGUAGES, LANGUAGE_CODES, languageCode, type Language } from "./languages.js";
 
 export type Precision = "fp32" | "int8";
 
@@ -13,10 +14,18 @@ export interface ModelFiles {
   tokens: ModelSource;
   /** The sentencepiece model. Only used for hotwords; without it they are split by the token list alone. */
   bpeModel?: ModelSource | null;
+  /** The model's config.json. Optional: it says which languages the model knows. */
+  config?: ModelSource | null;
+}
+
+/** The parts of a model's config.json the library reads. */
+export interface ModelConfig {
+  /** Codes of the languages the model knows. */
+  languages?: string[];
 }
 
 /** The Kiri ASR community model on the Hugging Face Hub. */
-export const DEFAULT_MODEL_URL = "https://huggingface.co/mrrtmob/kiri-asr-small/resolve/main/";
+export const DEFAULT_MODEL_URL = "https://huggingface.co/kiritts/kiri-asr-medium/resolve/main/";
 
 export type ModelFileName = "encoder" | "decoder" | "joiner" | "tokens" | "bpeModel";
 
@@ -54,7 +63,7 @@ export function modelFileNames(precision: Precision = "fp32"): Record<ModelFileN
   return { encoder: `encoder${ext}`, decoder: `decoder${ext}`, joiner: `joiner${ext}`, tokens: "tokens.txt", bpeModel: "bpe.model" };
 }
 
-function isModelFiles(model: unknown): model is ModelFiles {
+export function isModelFiles(model: unknown): model is ModelFiles {
   return typeof model === "object" && model !== null && !(model instanceof URL) && "encoder" in model;
 }
 
@@ -75,7 +84,7 @@ export function resolveModelFiles(
   }
   let base = model === null || model === undefined || model === "" ? DEFAULT_MODEL_URL : String(model);
   if (!base.endsWith("/")) base += "/";
-  const files = {} as Record<ModelFileName, string>;
+  const files = { config: base + "config.json" } as Record<ModelFileName | "config", string>;
   for (const key of Object.keys(names) as ModelFileName[]) files[key] = base + names[key];
   return { files, bpeOptional: true };
 }
@@ -133,18 +142,19 @@ export class DownloadError extends Error {
   }
 }
 
-async function fetchOne(source: ModelSource, file: ModelFileName, progress: Progress, o: FetchOptions): Promise<Uint8Array> {
+async function fetchOne(source: ModelSource, file: ModelFileName | "config", progress: Progress, o: FetchOptions): Promise<Uint8Array> {
+  if (file === "config") progress = new Progress();     // a few hundred bytes: not worth reporting
   if (source instanceof Uint8Array) {
-    progress.report(file, "", source.length, source.length);
+    progress.report(file as ModelFileName, "", source.length, source.length);
     return source;
   }
   if (source instanceof ArrayBuffer) {
-    progress.report(file, "", source.byteLength, source.byteLength);
+    progress.report(file as ModelFileName, "", source.byteLength, source.byteLength);
     return new Uint8Array(source);
   }
   if (typeof Blob !== "undefined" && source instanceof Blob) {
     const bytes = new Uint8Array(await source.arrayBuffer());
-    progress.report(file, "", bytes.length, bytes.length);
+    progress.report(file as ModelFileName, "", bytes.length, bytes.length);
     return bytes;
   }
   const url = String(source);
@@ -154,14 +164,14 @@ async function fetchOne(source: ModelSource, file: ModelFileName, progress: Prog
     try {
       store = await caches.open(cacheName);
       const hit = await store.match(url);
-      if (hit) return await readBody(hit, (loaded, total) => progress.report(file, url, loaded, total));
+      if (hit) return await readBody(hit, (loaded, total) => progress.report(file as ModelFileName, url, loaded, total));
     } catch {
       store = null;                       // no cache storage here (e.g. a private window): download as usual
     }
   }
   const response = await fetch(url, o.fetchOptions);
   if (!response.ok) throw new DownloadError(url, response.status, response.statusText);
-  const bytes = await readBody(response, (loaded, total) => progress.report(file, url, loaded, total));
+  const bytes = await readBody(response, (loaded, total) => progress.report(file as ModelFileName, url, loaded, total));
   if (store) {
     try {
       const copy = new Uint8Array(bytes);     // an own buffer: the caller may hand `bytes` to a worker
@@ -173,6 +183,95 @@ async function fetchOne(source: ModelSource, file: ModelFileName, progress: Prog
   return bytes;
 }
 
+const parseConfig = (bytes: Uint8Array): ModelConfig | null => {
+  try {
+    const value: unknown = JSON.parse(new TextDecoder("utf-8").decode(bytes));
+    return typeof value === "object" && value !== null ? (value as ModelConfig) : null;
+  } catch {
+    return null;                          // e.g. a page a server sends for every unknown address
+  }
+};
+
+const withSlash = (url: string): string => (url.endsWith("/") ? url : url + "/");
+
+/** The config.json of a model folder, or null if it has none. */
+async function folderConfig(folder: string, o: FetchOptions): Promise<ModelConfig | null> {
+  try {
+    return parseConfig(await fetchOne(folder + "config.json", "config", new Progress(), o));
+  } catch {
+    return null;
+  }
+}
+
+/** Whether there is a model at this URL: its tokens.txt is there and is one. */
+async function hasModel(folder: string, o: FetchOptions): Promise<boolean> {
+  try {
+    const tokens = await fetchOne(folder + "tokens.txt", "config", new Progress(), o);
+    return /^\S+ 0\r?\n/.test(new TextDecoder("utf-8").decode(tokens.subarray(0, 100)));
+  } catch (e) {
+    if (e instanceof DownloadError && (e.status === 404 || e.status === 403)) return false;
+    throw e;                              // offline, a server error: not the same as "no such language"
+  }
+}
+
+async function languageFolder(base: string, language: Language, o: FetchOptions): Promise<string | null> {
+  for (const name of LANGUAGES[language].folders) {
+    if (await hasModel(`${base}${name}/`, o)) return `${base}${name}/`;
+  }
+  return null;
+}
+
+/**
+ * Where the model of a language is. `model` is the URL of a folder that holds one model, a
+ * folder per language (km, en, zh, vn), or both: a language without its own folder uses the
+ * model at the top if that model knows it. Without a language: the model at the top, or
+ * Khmer if there are only language folders.
+ */
+export async function resolveLanguage(
+  model: string | URL | null | undefined,
+  language: string | null | undefined,
+  o: FetchOptions = {},
+): Promise<{ model: string; language: Language | null }> {
+  const base = withSlash(model === null || model === undefined || model === "" ? DEFAULT_MODEL_URL : String(model));
+  const code = language ? languageCode(language) : null;
+  if (code === null || code === DEFAULT_LANGUAGE) {
+    // the model at the top first: that is Khmer, and where it has always been
+    if (await hasModel(base, o)) {
+      const known = code && (await folderConfig(base, o))?.languages;
+      if (!known || known.includes(code)) return { model: base, language: code };
+    }
+    const folder = await languageFolder(base, DEFAULT_LANGUAGE, o);
+    if (folder) return { model: folder, language: DEFAULT_LANGUAGE };
+    if (code === null) return { model: base, language: null };       // the download says what is missing
+    throw new Error(`No ${LANGUAGES[code].name} model in ${base}`);
+  }
+  const folder = await languageFolder(base, code, o);
+  if (folder) return { model: folder, language: code };
+  const known = (await folderConfig(base, o))?.languages;
+  if (known ? known.includes(code) : await hasModel(base, o)) return { model: base, language: code };
+  throw new Error(`No ${LANGUAGES[code].name} model in ${base}${known ? ` (it has: ${known.join(", ")})` : ""}`);
+}
+
+/**
+ * The languages that have a model of their own under a URL (left out: the default model).
+ * On the Hugging Face Hub this is one request; elsewhere each folder is tried.
+ */
+export async function availableLanguages(model?: string | URL | null, o: FetchOptions = {}): Promise<Language[]> {
+  const base = withSlash(model ? String(model) : DEFAULT_MODEL_URL);
+  const hub = /^https:\/\/huggingface\.co\/([^/]+\/[^/]+)\/resolve\/([^/]+)\/(.*?)\/?$/.exec(base);
+  if (hub) {
+    const [, repo, revision, path] = hub;
+    const url = `https://huggingface.co/api/models/${repo}/tree/${revision}${path ? "/" + path : ""}`;
+    const response = await fetch(url, o.fetchOptions);
+    if (!response.ok) throw new DownloadError(url, response.status, response.statusText);
+    const entries = (await response.json()) as { type: string; path: string }[];
+    const names = new Set(entries.filter((e) => e.type === "directory").map((e) => e.path.split("/").pop()!));
+    return LANGUAGE_CODES.filter((c) => LANGUAGES[c].folders.some((name) => names.has(name)));
+  }
+  const folders = await Promise.all(LANGUAGE_CODES.map((c) => languageFolder(base, c, o)));
+  return LANGUAGE_CODES.filter((_, i) => folders[i] !== null);
+}
+
 export interface ModelBytes {
   encoder: Uint8Array;
   decoder: Uint8Array;
@@ -180,6 +279,8 @@ export interface ModelBytes {
   /** Contents of tokens.txt. */
   tokens: string;
   bpeModel: Uint8Array | null;
+  /** What config.json says; empty if the model has none. */
+  config: ModelConfig;
 }
 
 /**
@@ -191,10 +292,17 @@ export async function fetchModel(
   o: FetchOptions & { needBpe?: boolean; bpeOptional?: boolean } = {},
 ): Promise<ModelBytes> {
   const progress = new Progress(o.onProgress);
-  // The Hugging Face Hub counts a model download by requests for config.json, so ask for it too
-  if (typeof files.tokens === "string" && /^https:\/\/huggingface\.co\/.+\/tokens\.txt$/.test(files.tokens) && typeof fetch === "function") {
-    void fetch(files.tokens.replace(/tokens\.txt$/, "config.json")).catch(() => undefined);
-  }
+  // The Hugging Face Hub counts a model download by requests for the repo's config.json, so ask for it too
+  const repo = typeof files.tokens === "string" && /^https:\/\/huggingface\.co\/[^/]+\/[^/]+\/resolve\/[^/]+\//.exec(files.tokens);
+  if (repo && typeof fetch === "function") void fetch(repo[0] + "config.json").catch(() => undefined);
+  const config = async (): Promise<ModelConfig> => {
+    if (!files.config) return {};
+    try {
+      return parseConfig(await fetchOne(files.config, "config", progress, o)) ?? {};
+    } catch {
+      return {};                          // older model folders have none
+    }
+  };
   const bpe = async (): Promise<Uint8Array | null> => {
     if (!o.needBpe || !files.bpeModel) return null;
     try {
@@ -204,12 +312,13 @@ export async function fetchModel(
       throw e;
     }
   };
-  const [encoder, decoder, joiner, tokens, bpeModel] = await Promise.all([
+  const [encoder, decoder, joiner, tokens, bpeModel, settings] = await Promise.all([
     fetchOne(files.encoder, "encoder", progress, o),
     fetchOne(files.decoder, "decoder", progress, o),
     fetchOne(files.joiner, "joiner", progress, o),
     fetchOne(files.tokens, "tokens", progress, o),
     bpe(),
+    config(),
   ]);
-  return { encoder, decoder, joiner, tokens: new TextDecoder("utf-8").decode(tokens), bpeModel };
+  return { encoder, decoder, joiner, tokens: new TextDecoder("utf-8").decode(tokens), bpeModel, config: settings };
 }
